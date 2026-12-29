@@ -67,7 +67,7 @@ im=paper(300,210,(240,232,205));d=ImageDraw.Draw(im);d.rectangle((9,9,290,200),o
 im=Image.new('RGB',(300,200),(150,140,116));d=ImageDraw.Draw(im);d.rectangle((0,130,300,200),fill=(110,102,78));d.pieslice((60,10,240,190),180,360,fill=(196,188,166));d.rectangle((60,98,240,140),fill=(172,162,140))
 for x,h,c in ((95,66,(60,56,52)),(150,72,(84,76,64)),(205,68,(50,54,60))):
     d.rounded_rectangle((x-16,190-h,x+16,196),8,fill=c);d.ellipse((x-9,172-h,x+9,192-h),fill=(200,176,146))
-d.rounded_rectangle((196,88,214,122),5,fill=(170,80,70));d.ellipse((197,70,213,88),fill=(206,182,152));put('group',frame(im.filter(ImageFilter.GaussianBlur(1.2)),None,16))
+d.rounded_rectangle((228,140,250,196),7,fill=(46,54,78));d.ellipse((230,122,248,142),fill=(206,182,152));put('group',frame(im.filter(ImageFilter.GaussianBlur(1.2)),None,16))
 im=Image.new('RGB',(420,280),(44,54,60));d=ImageDraw.Draw(im);txt(d,210,40,'한별천문대',F(SER,38),(236,226,196));txt(d,210,84,'1983년 문을 열다',F(SER,20),(210,200,170));d.line((40,108,380,108),fill=(210,200,170));
 for i,t in enumerate(('1층  라운지 · 식당 · 관리실 · 자료실 · 기계실','2층  안방 · 서재 · 암실 · 직원 방','옥상  촬영대','마당 건너  관측동','읍내까지 28 km · 눈길에는 45분')):txt(d,40,134+i*28,t,F(SAN,15),(226,220,200),'lm')
 put('board',im)
@@ -83,7 +83,7 @@ im=paper(240,170,(214,208,192));d=ImageDraw.Draw(im);txt(d,120,24,'천문대 연
 for n,t in dict(s_kitchen='식당',s_office='관리실',s_radio='자료실',s_boiler='기계실',s_bed='안방',s_study='서재',s_son='윤태오',s_dark='암실',s_kang='강도현',s_moon='문수진',s_roof='옥상',s_dome='관측동').items():
     im=Image.new('RGB',(150,48),(70,48,30));d=ImageDraw.Draw(im);d.rectangle((3,3,146,44),outline=(190,160,100),width=2);txt(d,75,23,t,F(SER,25),(232,212,160));put(n,im)
 im=Image.new('RGB',(230,150),(206,170,40));d=ImageDraw.Draw(im);d.rectangle((6,6,223,143),outline=(30,26,20),width=4);txt(d,115,50,'지하 통로',F(SAN,34));txt(d,115,104,'관계자 외 출입 금지',F(SAN,18));put('warn',im)
-im=Image.new('RGB',(260,150),(120,96,52));d=ImageDraw.Draw(im);d.rectangle((6,6,253,143),outline=(210,184,120),width=2);txt(d,130,44,'임재학을 기억하며',F(SER,24),(238,220,170));txt(d,130,84,'1950 – 1987. 11. 16.',F(SER,18),(238,220,170));txt(d,130,116,'이 자리에서 별을 찍다',F(SER,16),(238,220,170));put('plaque',im)
+im=Image.new('RGB',(260,150),(120,96,52));d=ImageDraw.Draw(im);d.rectangle((6,6,253,143),outline=(210,184,120),width=2);txt(d,130,44,'임재학을 기억하며',F(SER,24),(238,220,170));txt(d,130,84,'1946 – 1987. 11. 16.',F(SER,18),(238,220,170));txt(d,130,116,'이 자리에서 별을 찍다',F(SER,16),(238,220,170));put('plaque',im)
 # 시계판
 im=Image.new('RGBA',(200,200),(0,0,0,0));d=ImageDraw.Draw(im);d.ellipse((2,2,198,198),fill=(236,228,206),outline=(90,66,34),width=5)
 for i in range(12):
