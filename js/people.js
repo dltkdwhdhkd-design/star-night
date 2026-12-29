@@ -1,0 +1,21 @@
+// 함께 수사하는 사람들의 모습
+import * as T from 'three';
+const COL=['#c8553d','#3d7ea6','#5a8f57','#c99a2e','#8b6bb1','#4a9c95'];export const colorOf=i=>COL[(i-1)%COL.length];
+let mc;const matcap=()=>{if(mc)return mc;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(50,36,4,64,64,70);r.addColorStop(0,'#fff4e2');r.addColorStop(.4,'#a79c92');r.addColorStop(.8,'#4b4a52');r.addColorStop(1,'#23242c');g.fillStyle=r;g.fillRect(0,0,128,128);mc=new T.CanvasTexture(c);mc.colorSpace=T.SRGBColorSpace;return mc};
+const mk=(g,c)=>new T.Mesh(g,new T.MeshMatcapMaterial({matcap:matcap(),color:c}));
+const lathe=(p,n=14)=>new T.LatheGeometry(p.map(q=>new T.Vector2(...q)),n);
+function limb(w,l,c,end,ec){const g=new T.Group,a=mk(new T.CapsuleGeometry(w,l-w*2,3,8),c);a.position.y=-l/2;g.add(a);const e=mk(new T.SphereGeometry(end[0],8,6),ec);e.scale.set(...end[1]);e.position.set(...end[2]);g.add(e);return g}
+export class Mate{
+ constructor(scene,id,name){this.id=id;this.c=colorOf(id);const g=this.g=new T.Group,co=['#4a4238','#3a4248','#473a3a','#3c4438'][id%4],b=this.b=new T.Group;g.add(b);
+  const coat=mk(lathe([[.02,.62],[.25,.60],[.23,.86],[.19,1.05],[.215,1.30],[.17,1.43],[.07,1.47]]),co);coat.scale.z=.68;b.add(coat);const scarf=mk(new T.TorusGeometry(.082,.036,8,14),this.c);scarf.rotation.x=Math.PI/2;scarf.position.y=1.47;b.add(scarf);
+  const h=this.h=new T.Group;h.position.y=1.60;const head=mk(new T.SphereGeometry(.115,16,12),'#d8a988');head.scale.set(.92,1.08,1);h.add(head);const hat=mk(lathe([[.21,.045],[.20,.055],[.118,.062],[.112,.13],[.085,.165],[.01,.168]],18),co);hat.scale.z=1.08;h.add(hat);const band=mk(new T.CylinderGeometry(.119,.121,.032,18,1,true),this.c);band.position.y=.078;h.add(band);b.add(h);
+  const A=(x)=>{const a=limb(.05,.56,co,[.05,[1,1.1,1],[0,-.57,0]],'#d8a988');a.position.set(x,1.38,0);b.add(a);return a},L=x=>{const a=limb(.066,.74,'#2b2c31',[.07,[.9,.62,1.7],[0,-.74,-.05]],'#1b1a1c');a.position.set(x,.78,0);b.add(a);return a};this.al=A(-.235);this.ar=A(.235);this.ll=L(-.09);this.lr=L(.09);
+  const torch=mk(new T.CylinderGeometry(.022,.028,.16,10),'#2a2b2e');torch.position.set(0,-.66,-.03);this.ar.add(torch);const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),r=q.createRadialGradient(32,32,1,32,32,32);r.addColorStop(0,'rgba(255,240,205,1)');r.addColorStop(.25,'rgba(255,225,170,.5)');r.addColorStop(1,'rgba(255,215,150,0)');q.fillStyle=r;q.fillRect(0,0,64,64);this.gl=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,blending:T.AdditiveBlending}));this.gl.scale.setScalar(.5);this.gl.position.set(0,-.78,-.03);this.ar.add(this.gl);
+  this.nm=document.createElement('div');this.nm.className='nm';this.nm.textContent=name;this.nm.style.setProperty('--c',this.c);document.getElementById('names').append(this.nm);this.p=new T.Vector3;this.t=null;this.yaw=0;this.ty=0;this.pit=0;this.w=0;this.f=0;scene.add(g);g.visible=false}
+ net(a){const [x,y,z,yaw,pit,f]=a;if(!this.t||Math.hypot(x-this.p.x,y-this.p.y,z-this.p.z)>4){this.p.set(x,y,z);this.yaw=yaw}this.t=[x,y,z];this.ty=yaw;this.pit=pit;this.f=f;this.g.visible=true}
+ step(dt,cam,W,H,see){if(!this.t)return;const k=1-Math.exp(-dt*9),ox=this.p.x,oz=this.p.z;this.p.x+=(this.t[0]-this.p.x)*k;this.p.y+=(this.t[1]-this.p.y)*k;this.p.z+=(this.t[2]-this.p.z)*k;let d=this.ty-this.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));this.yaw+=d*k;const v=Math.hypot(this.p.x-ox,this.p.z-oz)/Math.max(dt,.001);this.v=(this.v||0)+(v-(this.v||0))*.2;this.w+=dt*Math.min(this.v,4)*3.1;const s=Math.sin(this.w)*Math.min(1,this.v/1.6);
+  this.g.position.copy(this.p);this.g.rotation.y=this.yaw;this.b.position.y=Math.abs(Math.cos(this.w))*.025*Math.min(1,this.v);this.ll.rotation.x=s*.62;this.lr.rotation.x=-s*.62;this.al.rotation.x=-s*.5;this.ar.rotation.x=this.f?1.15+this.pit:s*.5;this.h.rotation.x=this.pit*.7;this.gl.visible=!!this.f;
+  const q=V.set(this.p.x,this.p.y+1.98,this.p.z).project(cam),D=Math.hypot(this.p.x-cam.position.x,this.p.z-cam.position.z);const on=q.z<1&&D<22&&this.g.visible&&see(this.p);this.nm.style.display=on?'':'none';if(on)this.nm.style.transform=`translate(-50%,-100%) translate(${(q.x*.5+.5)*W}px,${(-q.y*.5+.5)*H}px)`}
+ gone(){this.g.removeFromParent();this.nm.remove()}
+}
+const V=new T.Vector3;

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>별이 멈춘 밤</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14161c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2314161c'/><path d='M8 24A11 11 0 0 1 19 8M12 25A7 7 0 0 1 20 13' stroke='%23e8c98a' stroke-width='2.4' fill='none' stroke-linecap='round'/><circle cx='22' cy='22' r='2.4' fill='%23fff'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;600&family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas><div id="names"></div><div id="fade"></div>
+<main id="title">
+ <h1>별이 멈춘 밤</h1>
+ <p class="lead">1998년 겨울, 눈 덮인 천문대에서 관장이 숨졌다. 사고로 끝난 그 밤을 모둠이 함께 다시 살핀다.</p>
+ <div id="ent" hidden>
+  <label>별명 <input id="name" maxlength="8" autocomplete="off" placeholder="8자까지"></label>
+  <button id="back" class="main" hidden></button>
+  <div class="row"><input id="code" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="방 번호" aria-label="방 번호"><button id="join" class="main">들어가기</button></div>
+  <div class="row"><button id="make">우리끼리 방 만들기</button><button id="solo">혼자 수사하기</button><button id="tmake">교사용 방 만들기</button></div>
+ </div>
+ <p id="err" role="status"></p><p id="load">현장을 준비하는 중입니다.</p>
+ <details><summary>조작법</summary><div id="how"></div></details>
+ <p class="s">핏자국과 시신이 있던 자리 표시가 나옵니다. 시신은 나오지 않습니다.</p>
+</main>
+<section id="lobby" hidden><h2>수사 대기실 <span id="lc"></span></h2><p id="ls" role="status"></p><div id="lg"></div></section>
+<div id="hud" hidden>
+ <div id="where"><b id="rm"></b><div id="team"></div></div>
+ <div id="top"><button id="bBook">수첩<i id="nb" hidden></i></button><button id="bMap">지도</button><button id="bRad">무전</button><button id="bFl">손전등</button><button id="bSet">설정</button></div>
+ <div id="dot"></div><button id="act" hidden></button><div id="toast"></div>
+ <div id="stick" hidden><i></i></div><p id="clk" hidden>화면을 누르면 시점을 돌릴 수 있습니다.</p>
+</div>
+<aside id="cls" hidden></aside><aside id="det" hidden></aside>
+<div id="dlg" hidden><div id="dp"><button id="dx" aria-label="닫기">닫기</button><div id="db"></div></div></div>
+<div id="hold" hidden>선생님이 잠깐 멈추었습니다.</div>
+<div id="lost" hidden><p id="lt">연결이 끊겨 다시 들어가는 중입니다.</p><button id="lx">처음 화면으로</button></div>
+<div id="rot">화면을 가로로 돌려 주세요.</div>
+<script>addEventListener('error',function(e){var l=document.getElementById('load');if(l&&!l.hidden)l.textContent='현장을 열지 못했습니다. 크롬이나 엣지 최신 버전에서 열어 주세요. '+(e.message||'')})</script>
+<script type="module" src="js/game.js?v=1"></script>
+</body>
+</html>
