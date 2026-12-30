@@ -1,9 +1,11 @@
 // 모둠 하나의 수사 상태. 방장과 참가자가 같은 규칙으로 고친다
-import {DOC,DOORN,BOX,REP,LOCK,grade,hintFor} from './content.js';
+import {DOC,DOORN,BOX,REP,LOCK,grade,hintFor} from './content.js?v=8';
 export const fresh=()=>({found:{},keys:{},open:{front:0},shelf:0,rub:{},box:{},memo:[],cell:{},rep:{},ok:{},lock:[0,0,0,0],tries:0,last:null,res:null,hints:0,hint:'',ht:0,log:[],t:0,n:0});
 export const st={S:fresh(),me:null,mates:new Map,host:null,on:false,group:0};
 export let send=()=>{};export const setSend=f=>send=f;
 const CODE={keybox:'1983',safe:'1114'};
+/* 상태의 지문. 방장과 참가자의 것이 다르면 전체를 다시 받는다 */
+export function sig(S){const o=x=>Object.keys(x).sort().map(k=>k+JSON.stringify(x[k])).join(),t=[o(S.open),o(S.keys),Object.keys(S.found).sort().join(),S.shelf,o(S.box),o(S.rub),o(S.cell),o(S.rep),o(S.ok),S.memo.map(m=>m[1]).join(),S.lock,S.tries,S.res?1:0,S.hints].join('|');let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return h>>>0}
 /* 바뀌면 참을 돌려준다. who는 [번호, 이름], live는 지금 접속한 사람들의 번호 */
 export function apply(S,o,who,live=[]){const [k,a,b,c]=o,nm=who?.[1]||'',say=(t,d)=>{S.log.push([S.t|0,nm,t,d||'']);if(S.log.length>60)S.log.shift()};
  if(S.res&&!['cell','memo','memox','door','box'].includes(k))return false;

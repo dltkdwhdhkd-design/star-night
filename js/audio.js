@@ -34,9 +34,9 @@ export function play(n,o={}){if(!C||C.state!=='running'||!vol)return null;const 
 export function step(k,run,p,g=1){const n=(bank[k]?k:'con')+(run?'R':'');lr=-lr;if(p)return play(n,{p,g,vary:.05,ref:1.3});play(n,{g:g*(.84+Math.random()*.3),pan:lr*.09,vary:.05});if(k==='wood'&&Math.random()<.075)play('creak',{at:.05,g:.8,pan:-lr*.15,vary:.1});if(run&&Math.random()<.4)play('cloth',{at:.12,g:.7,vary:.08})}
 let lr=1;
 /* ---------- 바탕 소리 ---------- */
-function bed(k){if(beds[k])return beds[k];const g=C.createGain();g.gain.value=0;g.connect(bedB);const b=beds[k]={g,v:0};fetch(`snd/bed_${k}.mp3${V}`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(dec).then(a=>{const s=C.createBufferSource();s.buffer=a;s.loop=true;s.loopStart=.12;s.loopEnd=Math.min(a.duration,.12+LEN);s.connect(g);s.start(0,.12+Math.random()*(LEN-1));b.ok=1}).catch(()=>{delete beds[k]});return b}
+function bed(k){if(beds[k])return beds[k];const g=C.createGain();g.gain.value=0;g.connect(bedB);const b=beds[k]={g,v:0};fetch(`snd/bed_${k}.mp3${V}`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(dec).then(a=>{const s=C.createBufferSource();s.buffer=a;s.loop=true;s.loopStart=.12;s.loopEnd=Math.min(a.duration,.12+LEN);s.connect(g);s.start(0,.12+Math.random()*(LEN-1));b.s=s}).catch(()=>{delete beds[k]});return b}
 let leak=0;
-function setBeds(){if(!C)return;const m={...(BED[want]||(want?{house:.85}:{}))};if(leak>.02&&!['out','roof','title'].includes(want))m.out=Math.max(m.out||0,leak);for(const k in m)bed(k);for(const k in beds){const v=m[k]||0,b=beds[k];if(Math.abs(b.v-v)>.004){b.v=v;b.g.gain.setTargetAtTime(v,C.currentTime,v?.7:.55)}}}
+function setBeds(){if(!C)return;const m={...(BED[want]||(want?{house:.85}:{}))};if(leak>.02&&!['out','roof','title'].includes(want))m.out=Math.max(m.out||0,leak);for(const k in m)bed(k);for(const k in beds){const v=m[k]||0,b=beds[k];if(Math.abs(b.v-v)>.004){b.v=v;/* 기억 공간이 작은 기기에서는 안 들리는 바탕 소리를 내려놓는다 */clearTimeout(b.t);if(low&&!v)b.t=setTimeout(()=>{try{b.s?.stop()}catch{}b.g.disconnect();if(beds[k]===b)delete beds[k]},9000);b.g.gain.setTargetAtTime(v,C.currentTime,v?.7:.55)}}}
 export function place(r){if(r!==room){const n=performance.now();nextA=Math.max(n+1500,Math.min(nextA,n+(r==='tunnel'?1500:9e3)))}room=want=r;setBeds()}
 /* ---------- 음악: 처음 화면, 보고서 결과, 끝, 그리고 조사 중 드물게 한 토막 ---------- */
 let ms=null,mid=0;

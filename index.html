@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2314161c'/><path d='M8 24A11 11 0 0 1 19 8M12 25A7 7 0 0 1 20 13' stroke='%23e8c98a' stroke-width='2.4' fill='none' stroke-linecap='round'/><circle cx='22' cy='22' r='2.4' fill='%23fff'/></svg>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;600&family=Nanum+Pen+Script&display=swap">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head>
 <body>
@@ -24,6 +24,7 @@
  </div>
  <p id="err" role="status"></p><p id="load">현장을 준비하는 중입니다.</p>
  <details><summary>조작법</summary><div id="how"></div></details>
+ <a class="s" href="check.html">접속이 잘 안 될 때: 접속 점검</a>
  <button id="mute" class="lk">소리 끄기</button>
  <p class="s">핏자국과 시신이 있던 자리 표시가 나옵니다. 시신은 나오지 않습니다.</p>
 </main>
@@ -37,9 +38,12 @@
 <aside id="cls" hidden></aside><aside id="det" hidden></aside>
 <div id="dlg" hidden><div id="dp"><button id="dx" aria-label="닫기">닫기</button><div id="db"></div></div></div>
 <div id="hold" hidden>선생님이 잠깐 멈추었습니다.</div>
-<div id="lost" hidden><p id="lt">연결이 끊겨 다시 들어가는 중입니다.</p><button id="lx">처음 화면으로</button></div>
+<div id="lost" hidden role="status"><p id="lt"></p><button id="lh" class="main" hidden>내 기기에서 방 이어가기</button><button id="lx" hidden>처음 화면으로</button></div>
+<div id="gl" hidden>화면을 다시 그리는 중입니다.</div>
 <div id="rot">화면을 가로로 돌려 주세요.</div>
-<script>addEventListener('error',function(e){var l=document.getElementById('load');if(l&&!l.hidden)l.textContent='현장을 열지 못했습니다. 크롬이나 엣지 최신 버전에서 열어 주세요. '+(e.message||'')})</script>
-<script type="module" src="js/game.js?v=7"></script>
+<script>/* 파일을 못 받아 열리지 않으면 스스로 몇 번 새로 연다 */
+var hbN=+(sessionStorage.getItem('hb-try')||0);function hbFail(m){var l=document.getElementById('load');if(!l||l.hidden)return;if(hbN<4){sessionStorage.setItem('hb-try',hbN+1);l.textContent='파일을 다시 받는 중입니다.';setTimeout(function(){location.reload()},900+hbN*1500)}else{sessionStorage.removeItem('hb-try');l.textContent='현장을 열지 못했습니다. 크롬이나 엣지 최신 버전에서 열어 주세요. '+(m||'')}}
+addEventListener('error',function(e){if(/WebGL/.test(e.message||''))hbN=9;hbFail(e.message)})</script>
+<script type="module" src="js/game.js?v=8" onerror="hbFail('파일을 받지 못했습니다.')"></script>
 </body>
 </html>

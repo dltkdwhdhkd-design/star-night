@@ -3,11 +3,13 @@ import * as T from 'three';
 export const scene=new T.Scene(),cam=new T.PerspectiveCamera(68,1,.05,260);cam.rotation.order='YXZ';
 export let D=null;export const nodes={},pick=[],M={};let chunks={};
 const V='?v='+(self.VER||5),TL=new T.TextureLoader;
-const tex=(n,srgb,rep=1)=>new Promise((ok,no)=>TL.load('tex/'+n+V,t=>{if(srgb)t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;ok(t)},0,()=>no(new Error('그림을 불러오지 못했습니다: '+n))));
+/* 파일이 한 번에 안 오면 잠깐 쉬었다 다시 받는다 */
+const again=async(f,k=0)=>{try{return await f()}catch(e){if(k>5)throw e;await new Promise(r=>setTimeout(r,400*1.8**k));return again(f,k+1)}},get=(u,t)=>again(async()=>{const r=await fetch(u);if(!r.ok)throw new Error('파일을 받지 못했습니다: '+u);return r[t]()});
+const tex=(...a)=>again(()=>tex1(...a)),tex1=(n,srgb,rep=1)=>new Promise((ok,no)=>TL.load('tex/'+n+V,t=>{if(srgb)t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;ok(t)},0,()=>no(new Error('그림을 불러오지 못했습니다: '+n))));
 export const flash=new T.SpotLight(0xffe9c4,0,17,.50,.55,1.25);
 const ROUGH={plank:.52,wood:.6,plaster:.95,paper:.95,concrete:.93,tile:.38,fabric:1,metal:.42,snow:.9,brick:.95,books:.8,plain:.7,decal:.8};
 export async function load(low,prog=()=>{}){
- D=await fetch('data/world.json'+V).then(r=>r.json());prog(.1);const bin=await fetch('data/world.bin'+V).then(r=>r.arrayBuffer());prog(.35);
+ D=await get('data/world.json'+V,'json');prog(.1);const bin=await get('data/world.bin'+V,'arrayBuffer');prog(.35);
  const names=Object.keys(ROUGH),lm=await tex(low&&D.big?'light_s.webp':'light.webp',1,0);lm.channel=1;lm.anisotropy=1;prog(.6);
  await Promise.all(names.map(async n=>{const o={map:await tex(n+(n==='decal'?'.webp':'.jpg'),1,n!=='decal'),lightMap:lm,lightMapIntensity:low?1:Math.PI,vertexColors:true};if(n==='decal')Object.assign(o,{transparent:true,alphaTest:.02,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});
   if(low){o.lightMapIntensity=Math.PI;M[n]=new T.MeshLambertMaterial(o)}else{o.roughness=ROUGH[n];o.metalness=0;if(n!=='decal'){o.normalMap=await tex(n+'_n.jpg',0);o.normalScale=new T.Vector2(.8,.8)}M[n]=new T.MeshStandardMaterial(o)}
