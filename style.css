@@ -13,6 +13,7 @@ input,select{background:#0f1116;border:1px solid var(--ln);border-radius:6px;pad
 #title h1{font:700 clamp(40px,7vw,78px)/1.12 var(--ser);margin:0;letter-spacing:-.02em;color:#f6efdf}
 .lead{font:400 18px/1.75 var(--ser);max-width:27em;margin:0 0 .6rem;word-break:keep-all}
 #ent{display:flex;flex-direction:column;gap:.75rem;align-items:flex-start}#name{width:11em;margin-left:.5em}#code{width:7em}
+#title .lk{background:none;border:0;padding:0;min-height:32px;color:var(--am);font-size:15px}
 #err{color:#ffb09c;margin:0;min-height:1.4em}#load,#title p.s{margin:0}
 details{max-width:34em}summary{cursor:pointer;color:var(--am)}#how{display:grid;grid-template-columns:auto 1fr;gap:.15rem 1rem;font-size:15px;margin-top:.4rem}
 #lobby{position:fixed;inset:0;background:var(--bg);padding:5vh 6vw;overflow:auto;touch-action:pan-y}#lobby h2,#cls h2{font:700 28px var(--ser);margin:0 0 .3rem}
