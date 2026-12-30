@@ -2,7 +2,7 @@
 import * as T from 'three';
 export const scene=new T.Scene(),cam=new T.PerspectiveCamera(68,1,.05,260);cam.rotation.order='YXZ';
 export let D=null;export const nodes={},pick=[],M={};let chunks={};
-const V='?v='+(self.VER||1),TL=new T.TextureLoader;
+const V='?v='+(self.VER||3),TL=new T.TextureLoader;
 const tex=(n,srgb,rep=1)=>new Promise((ok,no)=>TL.load('tex/'+n+V,t=>{if(srgb)t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;ok(t)},0,()=>no(new Error('그림을 불러오지 못했습니다: '+n))));
 export const flash=new T.SpotLight(0xffe9c4,0,17,.50,.55,1.25);
 const ROUGH={plank:.52,wood:.6,plaster:.95,paper:.95,concrete:.93,tile:.38,fabric:1,metal:.42,snow:.9,brick:.95,books:.8,plain:.7,decal:.8};
