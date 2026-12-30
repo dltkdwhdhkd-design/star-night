@@ -3,7 +3,7 @@
 <style>body{margin:0;background:#14161c;color:#e9e4d8;font:17px/1.7 "IBM Plex Sans KR","Noto Sans KR",sans-serif;padding:5vh 6vw}main{max-width:44em}h1{font-size:28px;margin:0 0 .3em}table{border-collapse:collapse;width:100%;margin:1em 0}td{border-bottom:1px solid #3a3d47;padding:.55em .3em;vertical-align:top}td:last-child{text-align:right;white-space:nowrap}.o{color:#9fd09a}.x{color:#ff9c84}.w{color:#a9a598}#sum{font-size:20px;font-weight:600;border-left:4px solid #e8c98a;padding-left:.8em}a{color:#e8c98a}small{color:#a9a598;display:block}</style></head>
 <body><main><h1>접속 점검</h1><p>이 기기와 지금 쓰는 인터넷에서 모둠 접속이 되는지 봅니다. 학교에서 수업 전에 학생 기기로 한 번 열어 보세요.</p><p id="sum">확인하는 중입니다. 20초쯤 걸립니다.</p><table id="t"></table><p><a href="./">게임으로 돌아가기</a></p></main>
 <script type="module">
-import {Net,BR,broker} from './js/net.js?v=8';
+import {Net,BR,broker} from './js/net.js?v=9';
 const T=document.getElementById('t'),R={},row=(k,t,d)=>{const r=T.insertRow();r.insertCell().innerHTML=`${t}<small>${d}</small>`;const c=r.insertCell();c.textContent='확인 중';c.className='w';R[k]=c},set=(k,ok,t)=>{R[k].textContent=t;R[k].className=ok?'o':'x';return ok},wait=ms=>new Promise(r=>setTimeout(r,ms)),lim=(p,ms)=>Promise.race([p,wait(ms).then(()=>{throw 0})]);
 row('gl','3D 화면','게임 화면을 그릴 수 있는지');row('direct','방 만들고 직접 연결로 들어가기','기기끼리 바로 잇는 방법. 가장 빠르다');row('relay','방 만들고 중계로 들어가기','직접 연결이 막혔을 때 쓰는 방법');BR.forEach((u,i)=>row('b'+i,'중계 서버 '+(i+1),new URL(u).host));
 const g=document.createElement('canvas').getContext('webgl2');set('gl',!!g,g?'됨':'안 됨');

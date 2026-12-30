@@ -84,6 +84,14 @@ niche:{t:'벽감 속 천 꾸러미',r:'지하 통로',a:'벽이 움푹 팬 자�
 glove:{t:'피 묻은 목장갑',r:'지하 통로',h:`<p>손목에 먹으로 ‘배’라고 적혀 있다. 기계실에 걸어 두고 쓰던 장갑이다. 손바닥에 피가 말라붙었다.</p><p>그런데 손끝에 흰 가루가 굳어 있고 검은 테이프 끈끈이가 묻어 있다. 흰 가루는 암실에서 쓰는 정착액이 마른 것이다.</p>`},
 wire:{t:'배관 밑의 전선과 테이프',r:'지하 통로',h:`<p>벨 선과 카세트테이프가 한데 뭉쳐 있다. 테이프 라벨에는 ‘98-03’이라고 적혀 있다.</p><p>긴 선은 6 m쯤 된다. 한쪽 끝에 이어폰 플러그가 달렸고 다른 쪽은 피복을 벗겨 놓았다. 피가 조금 묻었다.</p><p>짧은 선은 한쪽 끝에 가는 플러그가 달렸다. 다른 쪽은 한 가닥에 집게, 한 가닥에 성냥개비보다 가는 구리 조각이 달렸다. 구리 조각에 검은 테이프가 붙어 있다.</p>`}
 };
+// 수첩 목록에 보이는 한 줄. 그 증거에 적힌 사실만 쓴다
+export const GIST={casefile:'경찰 보고, 검안서, 다섯 사람의 진술',watch:'11시 10분에 멈춤. 용두 축에 피',trail:'2월 26일 21:00~23:00이라고 적힘. 별똥별이 찍힘',trail86:'북쪽 하늘, 2시간 노출',cert:'소행성 1987 WH. 11월 16일, 발견자 강도현',group:'1987년 여름. 재학이 딸 수진',board:'1983년 5월 개관. 읍내에서 28 km',
+coat:'배정수의 옷. 관리실 열쇠',calendar:'목요일 저녁마다 배 씨 없음',kitphone:'이쪽은 손댄 흔적 없음',note_mi:'재산을 재단에 넘긴다. 태오에게 쓴 쪽지',
+radio_chart:'10분마다 문수진이 맞춤. 22:56에 큰 별똥별',almanac:'2월 26일 달 짐 17:47. 대성운 남중 19:36',poster:'별은 1시간에 15도 돈다',news:'임재학 추락사. 6시 50분에 발견',protractor:'별 사진에 댈 수 있다',
+keybox:'기계실, 강도현 방 열쇠. 6번은 비어 있음',keylog:'열쇠를 맡은 사람과 빌려 간 기록',firing:'배정수 해고 통보. 가짜 난간 수리 확인서',boiler_log:'21시부터 1시까지 전부 24도',thermo:'기계실 온도가 네 번 떨어짐',toolbox:'등유 2드럼. 21:20~21:55 기름 창고',
+phonebill:'2월 26일 21:28부터 27분 15초, 춘천',policy:'윤석주 사망 시 2억. 받는 사람 서미란',vanity:'서재 열쇠',receipt:'2월 26일 21:46 읍내주유소, 윤태오',debt:'윤태오의 빚 4,200만 원. 2월 28일까지',father_note:'87. 11/14 새 천체 발견. 16일 새벽 옥상',mother_letter:'문수진은 임재학의 딸',transcript:'관장의 녹음을 받아 적은 종이. 2월 1일, 2일, 5일',key_dark:'암실 열쇠',
+memo:'관장이 누군가에게 쓴 쪽지의 눌린 자국',diary:'2월 18일~25일. 87년 일을 다시 캐고 있었다',blueprint:'기계실과 관측동을 잇는 지하 통로',safe:'27일에 할 발표 원고, 학회 답장, 관측동 열쇠',camera:'릴리즈를 계속 누르고 있어야 찍힌다',repair:'고정 나사는 수리 불가',cutwire:'벨 선이 잘려 나감. 자른 자리가 새것',filmcan:'지하 통로 열쇠',calc:'눌러쓴 숫자 자국',unsent:'강도현이 임재학에게 쓴 편지',appoint:'강도현, 3월 1일 과학관 관장. 발견 업적이 조건',tripod:'돔 지붕은 보이고 안은 안 보임',plaque:'임재학 1946–1987',
+dial:'바늘은 5시간 5분. 3시간 32분에 테이프 자국',dialplate:'별을 따라 하루에 한 바퀴. 전원이 끊기면 멈춤',domeaz:'돔 틈은 219도에 멈춤',weight:'지름 6 cm. 하나만 닦여 있고 피가 남음',ladder:'핏자국 위에 얹혀 있음',logbook:'21:35, 방위 219가 마지막 줄',blood:'인터폰까지 기어간 자국',interphone:'말하기 단추와 덮개 안쪽에 피',recorder:'테이프 없음. 스위치를 꽂는 REMOTE 단자',platecab:'87년 11월 14일 건판이 없음',bell:'단자에 다른 기계의 소리를 물릴 수 있음',tapelist:'98-03번 테이프가 없음',blink:'87년 건판 두 장을 견주는 기계',niche:'강도현의 전보, 접수 05:20. 임재학의 건판',glove:'배정수의 장갑. 암실 약품이 묻음',wire:'전선 두 개와 98-03번 테이프'};
 export const TOTAL=Object.keys(DOC).length;
 // 열어 볼 수 있는 서랍과 베개. [이름, 비었을 때 나오는 말]
 export const BOX={hall0:['현관 서랍장','방명록 두 권. 1997년 가을에서 끝난다.'],hall1:['현관 서랍장','양초와 성냥, 다 쓴 건전지.'],kit0:['식당 서랍장','행주와 고무장갑.'],kit1:['식당 서랍장','숟가락, 젓가락, 병따개.'],kit2:['식당 서랍장','읍내 식당 전단지와 고무줄.'],
@@ -100,12 +108,32 @@ pre0:['준비실 책상','연필과 지우개.'],pre1:['준비실 책상','렌�
 pla0:['건판 보관장, 1996~1997년','건판이 가득하다. 특별한 것은 없다.'],pla1:['건판 보관장, 1993~1995년','건판이 가득하다. 특별한 것은 없다.'],pla2:['건판 보관장, 1990~1992년','건판이 가득하다. 특별한 것은 없다.'],pla3:['건판 보관장, 1988~1989년','건판이 가득하다. 특별한 것은 없다.'],pla4:['건판 보관장, 1987년',''],pla5:['건판 보관장, 1983~1986년','건판이 가득하다. 특별한 것은 없다.']};
 export const DOORN={kitchen:'식당',office:'관리실',radio:'자료실',boiler:'기계실',back:'뒷문',front:'현관',moon:'문수진의 방',dark:'암실',kang:'강도현의 방',bed:'안방',study:'서재',son:'윤태오의 방',stair:'옥상 계단',roof:'옥상',tunnel:'지하 통로',dome:'관측동',gate:'통로 끝 철문'};
 export const LOCK={office:1,boiler:1,kang:1,dark:1,study:1,tunnel:1,dome:1};
+// 추리: 의문 하나에 증거를 끼워 맞춘다. n 끼울 개수, ok 쓸 수 있는 증거, any 그 가운데 꼭 하나, must 꼭 필요한 것, near 거의 맞은 것과 nt 그때 하는 말, fill 보고서에 옮겨 적을 곳
+export const DED=[
+ {id:'fall',q:'관장은 정말 사다리에서 떨어져 죽었을까?',n:2,open:s=>s.found.casefile,ok:['casefile','ladder','weight','watch','blood'],any:['ladder','weight','watch'],end:'사고가 아니다. 피가 고인 뒤에 누가 사다리를 눕히고 시계를 만졌다. 뒤통수의 둥근 상처도 사다리에 부딪혀 생긴 것이 아니다.'},
+ {id:'time',q:'관장은 정말 11시 10분에 다쳤을까?',n:2,open:s=>s.found.casefile,ok:['logbook','domeaz','thermo','interphone'],any:['logbook','domeaz'],fill:'time_e',end:'11시 10분이 아니다. 관측 일지도 돔도 9시 35분에서 멈췄다. 관장은 그 뒤 얼마 안 돼 다쳤다.'},
+ {id:'moon',q:'그렇다면 11시 8분에 세 사람이 들은 말은 뭘까? “달 지면 한 장 더 찍고 갈 테니까 먼저들 자.”',n:1,open:s=>s.ded.time,ok:['almanac'],near:['transcript','tapelist','recorder','wire'],nt:'관련이 있어 보인다. 그런데 먼저, 이 말이 그날 밤에 한 말이 맞는지부터 따져 보자.',fill:'voice_e',put:['almanac','casefile'],end:'그날 달은 오후 5시 47분에 이미 졌다. 그날 밤에 할 수 있는 말이 아니다.'},
+ {id:'tape',q:'그럼 관장은 언제 그 말을 했을까?',n:1,open:s=>s.ded.moon,ok:['transcript'],near:['tapelist','recorder','wire'],nt:'테이프와 관련이 있다. 그 말이 그대로 적힌 것을 찾아보자.',end:'2월 2일 밤이다. 관장의 녹음테이프 98-03에 똑같은 말이 들어 있다. 세 사람은 녹음을 들었다.'},
+ {id:'clock',q:'11시 8분, 돔에서 녹음을 튼 것은 누구일까? 아니면 무엇일까?',n:2,open:s=>s.ded.tape,ok:['dial','calc','almanac','wire','dialplate','recorder','bell','cutwire'],any:['dial','calc'],fill:'timer_e',end:'망원경이다. 대성운이 남중한 19시 36분에 눈금판의 3시간 32분을 더하면 23시 8분이다. 바늘이 그 자리에 오면 녹음기가 저절로 돌게 해 놓았다. 그러니 11시에 라운지에 있었다는 것은 알리바이가 못 된다.'},
+ {id:'old',q:'1987년, 임재학은 정말 사고로 죽었을까?',n:2,open:s=>s.found.news||s.found.diary,ok:['niche','news','diary','safe'],must:'niche',end:'시신은 아침 6시 50분에 발견됐다. 그런데 5시 20분에 “임재학 사망”이라고 전보를 친 사람이 있다. 강도현이다. 관장은 이 일을 27일에 밝히려고 했다.'},
+ {id:'mi',who:'mi',q:'“9시쯤 올라가서 잤어요.”',n:1,ok:['phonebill'],end:'거짓말이다. 9시 28분부터 27분 동안 안방에서 춘천의 언니와 통화했다. 그 시간에 돔에는 갈 수 없었다.'},
+ {id:'tae',who:'tae',q:'“10시 반쯤요. 읍내에서 바로 왔습니다.”',n:2,ok:['receipt','board'],end:'9시 46분에 읍내주유소에서 기름을 넣었다. 천문대까지는 28 km, 45분이 넘게 걸린다. 그 시간에 돔에는 갈 수 없었다.'},
+ {id:'bae',who:'bae',q:'“기계실이요. 밤새 봤습니다.”',n:2,ok:['toolbox','thermo','boiler_log','calendar'],must:'toolbox',end:'거짓말이다. 9시 20분부터 55분까지 기름 창고에서 등유를 몰래 팔았다. 그동안 기계실은 비어 있어서 누구나 통로로 갈 수 있었다.'},
+ {id:'sujin',who:'moon',q:'“9시에 방에 들어가서 잤습니다.”',n:1,ok:['radio_chart'],near:['mother_letter','father_note','group'],nt:'숨기는 것이 있기는 하다. 그날 밤 어디에 있었는지 알려 주는 증거가 필요하다.',end:'거짓말이다. 자료실에서 10분마다 기록지를 맞추고 이름을 적었다. 돔까지 다녀올 틈이 없었다.'},
+ {id:'kang',who:'kang',q:'“9시에 옥상에 올라가 북쪽 하늘을 찍었습니다. 두 시간짜리 한 장입니다.”',n:2,ok:['trail','trail86','poster','protractor','radio_chart'],must:'trail',fill:'start_e',end:'사진은 진짜지만 말은 거짓이다. 두 시간이면 별이 30도를 돌아야 하는데 15도만 돌았다. 한 시간짜리다. 9시부터 10시까지 옥상에 없었다.'}];
+// 다섯 사람의 말은 언제를 물어야 하는지 안 다음에 따진다. 막힌 모둠은 증거가 어느 정도 모이면 열린다
+for(const d of DED)if(d.who)d.open=s=>s.ded.time||s.lock[0]||s.found.casefile&&Object.keys(s.found).length>=25;
+/* 2 맞음, 1 거의, 0 아님 */
+export function judge(d,ev){const a=[...new Set(ev.filter(Boolean))],hit=a.filter(x=>d.ok.includes(x));if(a.length===d.n&&hit.length===d.n&&(!d.must||a.includes(d.must))&&(!d.any||a.some(x=>d.any.includes(x))))return 2;return hit.length||a.some(x=>d.near?.includes(x))?1:0}
+export const asks=s=>DED.filter(d=>!s.ded[d.id]&&d.open(s));
+// 화면 왼쪽 위에 늘 보이는 할 일. 답은 말하지 않고 어디로 갈지만 알려 준다
+export function goal(s){const F=s.found,K=s.keys;if(s.res)return'';if(!F.casefile)return'라운지 탁자의 사건 기록을 읽는다';if(!K.office)return'관리실 열쇠를 찾는다. 관리실 문에 쪽지가 있다';if(!F.keylog)return'관리실에서 열쇠 관리 대장을 찾는다';if(!F.keybox)return'관리실 벽의 열쇠 보관함을 연다';if(!K.study)return'서재 열쇠를 찾는다. 열쇠 대장에 여벌 자리가 있다';if(!F.diary)return'서재에서 관장의 일기를 찾는다';if(!F.safe)return'서재 금고의 번호를 알아낸다. 일기에 실마리가 있다';if(!F.logbook)return'관측동으로 가서 사건 현장을 살핀다';if(!K.dark)return'암실 열쇠를 찾는다. 두 사람이 갖고 있었다';if(!K.tunnel)return'없어진 지하 통로 열쇠를 찾는다';if(s.shelf<1)return'기계실의 철제 선반을 밀어 본다';if(!F.niche||!F.wire)return'지하 통로를 끝까지 살핀다';const n=asks(s).length;return n?`수첩의 추리에서 남은 의문 ${n}개를 푼다`:'수사 보고서를 써서 낸다'}
 // 보고서는 네 묶음이다. 묶음을 통째로 맞히면 그 묶음은 확정된다. a는 정답, ok는 근거로 인정하는 것
 // open은 그 질문이 보이기 시작하는 때다. 속임수를 짐작하게 하는 질문은 모둠이 관련 증거를 찾은 뒤에 나온다
 export const PART=['관장이 다친 때','11시 8분의 인터폰','그날 밤 관측 돔','범인'];
 const cnt=(s,a)=>a.filter(x=>s.found[x]).length;
 export const isOpen=(q,s)=>!q.open||!!s.res||s.rep[q.id]!=null||!!q.open(s);
-const Ov=s=>s.lock[0]||cnt(s,['almanac','transcript','recorder','tapelist','wire'])>=2,Ot=s=>s.lock[1]||s.rep.voice!=null&&cnt(s,['dial','calc','wire','recorder','bell','cutwire'])>=2,Os=s=>s.rep.who!=null&&cnt(s,['trail','trail86','poster','protractor','radio_chart'])>=3;
+const Ov=s=>s.lock[0]||s.ded.moon||cnt(s,['almanac','transcript','recorder','tapelist','wire'])>=2,Ot=s=>s.lock[1]||s.ded.clock||s.rep.voice!=null&&cnt(s,['dial','calc','wire','recorder','bell','cutwire'])>=2,Os=s=>s.ded.kang||s.rep.who!=null&&cnt(s,['trail','trail86','poster','protractor','radio_chart'])>=3;
 export const REP=[
  {id:'time',g:0,q:'관장이 다친 시각',ty:'time',lo:21*60+34,hi:21*60+53},
  {id:'time_e',g:0,q:'그 시각이라고 본 근거 두 가지',ty:'ev',n:2,ok:['logbook','domeaz','thermo','interphone'],any:['logbook','domeaz']},
@@ -113,7 +141,7 @@ export const REP=[
  {id:'voice',g:1,open:Ov,q:'밤 11시 8분에 들린 관장의 목소리',ty:'sel',o:['관장이 돔에서 직접 말했다','관장이 지하 통로에서 말했다','다른 사람이 흉내 냈다','전에 한 말을 녹음해 둔 것이다','세 사람이 말을 맞춰 거짓말했다'],a:3},
  {id:'voice_e',g:1,open:Ov,q:'그렇게 본 근거 두 가지',ty:'ev',n:2,ok:['almanac','transcript','recorder','tapelist','wire','casefile'],any:['almanac','transcript']},
  {id:'timer',g:2,open:Ot,q:'그 소리가 하필 11시 8분에 난 까닭',ty:'sel',o:['범인이 돔에 남아 있다가 직접 틀었다','통로에 숨은 공범이 틀었다','라운지에서 몰래 단추를 눌렀다','괘종시계가 칠 때 울리게 해 두었다','망원경 눈금판의 바늘이 전선에 닿았다'],a:4},
- {id:'timer_e',g:2,open:Ot,q:'그렇게 본 근거 두 가지',ty:'ev',n:2,ok:['dial','calc','wire','dialplate','recorder','bell','cutwire'],any:['dial','calc','wire']},
+ {id:'timer_e',g:2,open:Ot,q:'그렇게 본 근거 두 가지',ty:'ev',n:2,ok:['dial','calc','almanac','wire','dialplate','recorder','bell','cutwire'],any:['dial','calc','wire']},
  {id:'stop',g:2,open:s=>s.found.dial&&(s.found.dialplate||s.found.almanac),q:'망원경이 멈춘 시각',ty:'time',lo:24*60+37,hi:24*60+45},
  {id:'who',g:3,q:'범인',ty:'who',a:'kang'},
  {id:'start',g:3,open:Os,q:'범인은 그날 밤 어디에 있었다고 말했다. 실제로 그곳에 간 시각',ty:'time',lo:21*60+55,hi:22*60+5},
@@ -136,20 +164,21 @@ export const HINT=[
  [s=>s.shelf>=1,'기계실 선반 뒤에 문이 있습니다. 여럿이 같이 밀면 빠릅니다.'],
  [s=>f(s,'niche','wire'),'지하 통로를 천천히 살피세요. 벽의 팬 자리와 배관 밑에 숨긴 것이 있습니다.'],
  [s=>f(s,'logbook','domeaz'),'관측 일지의 마지막 줄과 지금 돔이 향한 방위를 견주어 보세요. 별을 보고 있었다면 돔을 계속 돌렸어야 합니다.'],
- [s=>s.rep.time>=1294&&s.rep.time<=1313,'일지는 9시 35분에서 끊겼습니다. 기계실 온도 기록에서 그 무렵 통로 문이 언제 열렸는지 찾아보세요.'],
+ [s=>s.ded.time||s.rep.time>=1294&&s.rep.time<=1313,'일지는 9시 35분에서 끊겼습니다. 기계실 온도 기록에서 그 무렵 통로 문이 언제 열렸는지 찾아보세요.'],
  [s=>f(s,'weight'),'검안서의 상처 모양을 다시 읽어 보세요. 바닥에 부딪혀서는 그런 자국이 나지 않습니다. 관측 돔 선반을 살펴보세요.'],
  [s=>f(s,'dial','dialplate','almanac'),'망원경 눈금판은 시계나 마찬가지입니다. 자료실 천체력에서 오리온 대성운의 남중 시각을 찾아 바늘이 가리킨 시간을 더해 보세요.'],
  [s=>s.rep.stop>=1477&&s.rep.stop<=1485,'19시 36분에 바늘이 가리킨 시간을 더하면 망원경이 멈춘 시각입니다. 11시 10분이 맞나요?'],
- [s=>f(s,'transcript')||s.rep.voice===3,'일지가 9시 35분에 끊겼는데 세 사람은 11시 8분에 관장 목소리를 들었습니다. 관장이 했다는 말을 한 마디씩 다시 읽어 보세요. 그날 밤하늘과 맞는 말인가요?'],
- [s=>s.rep.voice===3,'그 말과 똑같은 말이 적힌 종이가 어딘가에 있습니다. 누가 무엇을 받아 적었는지 보세요.'],
+ [s=>f(s,'transcript')||s.ded.moon||s.rep.voice===3,'일지가 9시 35분에 끊겼는데 세 사람은 11시 8분에 관장 목소리를 들었습니다. 관장이 했다는 말을 한 마디씩 다시 읽어 보세요. 그날 밤하늘과 맞는 말인가요?'],
+ [s=>s.ded.tape||s.rep.voice===3,'그 말과 똑같은 말이 적힌 종이가 어딘가에 있습니다. 누가 무엇을 받아 적었는지 보세요.'],
  [s=>f(s,'recorder','tapelist'),'관측 돔 책상 위의 기계와 준비실 책상 서랍의 목록을 보세요. 무엇이 없어졌나요?'],
  [s=>f(s,'calc','bell','cutwire'),'그 시각에 소리가 저절로 났다면 시계 노릇을 한 것이 있습니다. 암실의 메모지와 벽, 준비실의 인터폰 설명서를 보세요.'],
- [s=>s.rep.timer===4,'눈금판의 테이프 자국이 몇 시간 몇 분 자리인지 읽어 보세요. 19시 36분에 그 시간을 더하면 언제가 될까요?'],
+ [s=>s.ded.clock||s.rep.timer===4,'눈금판의 테이프 자국이 몇 시간 몇 분 자리인지 읽어 보세요. 19시 36분에 그 시간을 더하면 언제가 될까요?'],
  [s=>f(s,'toolbox','phonebill','receipt','radio_chart'),'소리가 저절로 났다면 11시의 알리바이는 아무도 소용이 없습니다. 다섯 명을 다시 놓고, 9시 25분부터 52분까지 어디 있었는지 증명할 종이를 찾으세요.'],
  [s=>f(s,'protractor','trail','poster'),'진술이 거짓이었던 사람이 여럿입니다. 진술을 뒷받침하는 물건도 곧이곧대로 믿지 말고 재 보세요. 자료실 서랍에 각도기가 있습니다.'],
- [s=>s.rep.who!=null,'이제 보고서에 의심 가는 사람을 골라 보세요. 고르고 나면 그 사람의 말을 따질 질문이 더 나옵니다.'],
- [s=>s.rep.start>=1315&&s.rep.start<=1325,'별은 1시간에 15도 돕니다. 사진의 별똥별이 언제 떨어졌는지는 유성 기록지에 있습니다.'],
- [s=>s.rep.why===4,'1987년 전보의 접수 시각과 신문 기사에 나온 시신 발견 시각을 견주어 보세요.'],
+ [s=>s.ded.kang||s.rep.who!=null,'이제 보고서에 의심 가는 사람을 골라 보세요. 고르고 나면 그 사람의 말을 따질 질문이 더 나옵니다.'],
+ [s=>s.ded.kang||s.rep.start>=1315&&s.rep.start<=1325,'별은 1시간에 15도 돕니다. 사진의 별똥별이 언제 떨어졌는지는 유성 기록지에 있습니다.'],
+ [s=>s.ded.old||s.rep.why===4,'1987년 전보의 접수 시각과 신문 기사에 나온 시신 발견 시각을 견주어 보세요.'],
+ [s=>!asks(s).length||s.tries>0,'증거는 거의 다 모였습니다. 수첩의 추리에서 남은 의문에 증거를 끼워 보세요.'],
  [()=>false,'필요한 것은 다 나왔습니다. 수첩에서 보고서를 채우세요.']];
 export const hintFor=s=>HINT.find(h=>!h[0](s))[1];
 export const TRUTH=`<h3>사건의 전말</h3>
