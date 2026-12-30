@@ -1,7 +1,7 @@
 // 선생님 화면: 수업 방 만들기, 모둠 나누기, 모둠마다 지켜보기
-import {$,esc,clock,ui} from './ui.js?v=10';
-import {st} from './state.js?v=10';
-import {DOC,TOTAL,REP,PEOPLE,TRUTH,SCI,grade,hintFor,DOORN,DED} from './content.js?v=10';
+import {$,esc,clock,ui} from './ui.js?v=11';
+import {st} from './state.js?v=11';
+import {DOC,TOTAL,REP,PEOPLE,TRUTH,SCI,grade,hintFor,DOORN,DED} from './content.js?v=11';
 let E,H,pick=null,sel=0,who=0,wide=true,mates=new Map,cam3=null,arm=0,lastDraw=0;
 const b=(t,f,c)=>{const x=document.createElement('button');x.textContent=t;x.onclick=e=>{e.stopPropagation();f(x)};if(c)x.className=c;return x},el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const twice=(x,t,f)=>{if(arm&&Date.now()-arm<4000){arm=0;f()}else{arm=Date.now();const o=x.textContent;x.textContent=t;setTimeout(()=>{if(x.isConnected&&x.textContent===t)x.textContent=o},4000)}};

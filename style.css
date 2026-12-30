@@ -88,3 +88,6 @@ details{max-width:34em}summary{cursor:pointer;color:var(--am)}#how{display:grid;
 @media (max-height:480px){#top button{min-height:38px}#where{top:8px}.doc{padding:18px 22px}#title{justify-content:flex-start}.lead{font-size:16px}}
 @media (max-width:720px){#top button{padding:.3em .55em;font-size:14px}}
 @media (prefers-reduced-motion:reduce){#toast div{animation:none}#fade{transition:none}}
+/* 터치 화면: 누를 때 글자가 잡히거나 돋보기가 뜨거나, 칸을 누를 때 화면이 커지는 것을 막는다 */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}img,a,button{-webkit-touch-callout:none;-webkit-user-drag:none}
+@media(any-pointer:coarse){body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}input,select{font-size:max(16px,1em)}body input{-webkit-user-select:text!important;user-select:text!important}}

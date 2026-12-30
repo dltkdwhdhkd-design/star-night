@@ -11,8 +11,8 @@ const ROUGH={plank:.5,wood:.55,plaster:.95,paper:.95,concrete:.93,tile:.34,fabri
 /* 화질. 2 요철과 광택까지, 1 같은 빛에 무늬만, 0 가장 가볍게. 하는 도중에도 바꿀 수 있다 */
 export let tier=1;const maps={},norm={};let lm=null;
 /* 색 다듬기. 화면 전체를 다시 훑지 않고 물체를 칠할 때 같이 한다 */
-const GR="gl_FragColor.rgb=max(gl_FragColor.rgb,0.);{vec3 c=gl_FragColor.rgb;float l=dot(c,vec3(.25,.62,.13));c=mix(vec3(l),c,1.10);c=mix(c,c*c*(3.-2.*c),.16);c*=mix(vec3(.96,.99,1.05),vec3(1.03,1.,.96),smoothstep(.05,.5,l));gl_FragColor.rgb=c;}\n#include <colorspace_fragment>";
-export const grade=m=>{m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <colorspace_fragment>',GR)};m.customProgramCacheKey=()=>'gr3';return m};
+const GR="gl_FragColor.rgb=max(gl_FragColor.rgb,0.);{vec3 c=gl_FragColor.rgb;float m=max(c.r,max(c.g,c.b));if(m>.72)c*=(.72+.28*(1.-exp(-(m-.72)*1.8)))/m;float l=dot(c,vec3(.25,.62,.13));c=mix(vec3(l),c,1.10);c=mix(c,c*c*(3.-2.*c),.16);c*=mix(vec3(.96,.99,1.05),vec3(1.03,1.,.96),smoothstep(.05,.5,l));gl_FragColor.rgb=c;}\n#include <colorspace_fragment>";
+export const grade=m=>{m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <colorspace_fragment>',GR)};m.customProgramCacheKey=()=>'gr4';return m};
 function mats(){for(const n of names){const o={map:maps[n],lightMap:lm,lightMapIntensity:Math.PI,vertexColors:true};if(n==='decal')Object.assign(o,{transparent:true,alphaTest:.02,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2});let m;if(tier>1&&norm[n]!==undefined){o.roughness=ROUGH[n];o.metalness=0;if(norm[n]){o.normalMap=norm[n];o.normalScale=new T.Vector2(.9,.9)}m=new T.MeshStandardMaterial(o)}else m=new T.MeshLambertMaterial(o);m.color.setScalar(1.3);M[n]?.dispose();M[n]=grade(m)}
  M.glass??=new T.MeshBasicMaterial({color:0xbfd4e6,transparent:true,opacity:.13,depthWrite:false,side:T.DoubleSide});for(const c of Object.values(chunks))c.traverse(k=>{if(k.userData.m)k.material=M[k.userData.m]})}
 export async function setTier(t){tier=t;if(t>1)await Promise.all(names.map(async n=>{if(norm[n]===undefined)norm[n]=n==='decal'?null:await tex(n+'_n.jpg',0)}));if(tier!==t)return;if(lm)mats();}

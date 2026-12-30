@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {load,scene,cam,D,nodes,flash,cull,setTier,tier} from './world.js?v=10';
-import {st,setSend,send,apply,fresh,sig} from './state.js?v=10';
-import {DOC,DOORN,BOX,LOCK,TOTAL,REP,isOpen,DED,asks,goal} from './content.js?v=10';
-import {$,ui,openDoc,openPair,openCode,openBook,openMap,openEnd,close,toast,badge,refresh,map,esc,release} from './ui.js?v=10';
-import {Mate,colorOf} from './people.js?v=10';
-import {Net} from './net.js?v=10';
-import {Host,store,MAXP} from './host.js?v=10';
-import * as A from './audio.js?v=10';
+import {load,scene,cam,D,nodes,flash,cull,setTier,tier} from './world.js?v=11';
+import {st,setSend,send,apply,fresh,sig} from './state.js?v=11';
+import {DOC,DOORN,BOX,LOCK,TOTAL,REP,isOpen,DED,asks,goal} from './content.js?v=11';
+import {$,ui,openDoc,openPair,openCode,openBook,openMap,openEnd,close,toast,badge,refresh,map,esc,release} from './ui.js?v=11';
+import {Mate,colorOf} from './people.js?v=11';
+import {Net} from './net.js?v=11';
+import {Host,store,MAXP} from './host.js?v=11';
+import * as A from './audio.js?v=11';
 const Q=new URLSearchParams(location.search),MAP=Q.get('map')||'obs',LOOK={},touch=matchMedia('(pointer:coarse)').matches&&!Q.has('mouse')||Q.has('touch'),TEST=Q.has('test');
 const cfg=Object.assign({q:'auto',s:1,b:1.0,inv:0,mark:1},store.get('hb-cfg'));const saveCfg=()=>store.set('hb-cfg',cfg);
 /* 화질: auto는 처음엔 가운데로 두고, 돌아가는 모습을 보며 올리거나 내린다 */
@@ -166,6 +166,6 @@ let gl=0;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();$('gl').h
 const mute=()=>{$('mute').textContent=A.vol?'소리 끄기':'소리 켜기'};$('mute').onclick=()=>{A.setVol(A.vol?0:.8);mute()};mute();
 $('how').innerHTML=(touch?[['화면 왼쪽','밀면 걷기, 끝까지 밀면 달리기'],['화면 오른쪽','끌면 둘러보기'],['가운데 단추','살펴보기, 문 열기'],['빛나는 점','누르면 살펴보기'],['위쪽 단추','수첩, 추리, 지도, 무전, 손전등']]:[['W A S D','걷기 (Shift 달리기)'],['마우스','둘러보기'],['E 또는 클릭','살펴보기, 문 열기'],['Tab 또는 N','수첩'],['R','추리'],['M','지도'],['F','손전등'],['Esc','창 닫기, 마우스 풀기']]).map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('');
 $('name').value=store.get('hb-name')||'';if(Q.get('r'))$('code').value=Q.get('r').slice(0,4);
-import {teacher} from './teacher.js?v=10';teacher.bind({get host(){return host},me,cam,flash,fill,doors,scene,roomAt,colorOf,size:()=>[W,H],blocked,setMode:m=>mode=m,Mate,touch});
+import {teacher} from './teacher.js?v=11';teacher.bind({get host(){return host},me,cam,flash,fill,doors,scene,roomAt,colorOf,size:()=>[W,H],blocked,setMode:m=>mode=m,Mate,touch});
 load(MAP,LOOK,p=>$('load').textContent=`현장을 준비하는 중입니다. ${Math.round(p*100)}%`).then(()=>{solids();ui.D=D;for(const id in D.item){const i=D.item[id];if(i.b&&!/^pil/.test(i.b))(ajar[i.b]??=[]).push(id);if(!DOC[id])continue;const r=D.room.find(r=>r.n===DOC[id].r);if(r)(inRoom[r.id]??=[]).push(id)}for(const k of['p_mi','p_tae','p_kang','p_bae','p_moon','p_seok','p_jae','form','letter','note','receipt','news','cert','memo','watch','watch2','camera','camera2','dial','plate','group','brass']){const i=new Image;i.src=`img/${k}.webp`}D.ready=1;A.init({low:qt<1,walls:p=>blocked(cam.position,{x:p[0],y:p[1],z:p[2]})});if(!Q.get('r'))A.title(true);$('ent').hidden=false;$('load').hidden=true;try{sessionStorage.removeItem('hb-try')}catch{}const j=store.get('hb-join');if(j&&Date.now()-j.ts<108e5&&!Q.get('r')){$('back').hidden=false;$('back').textContent=`${j.code}번 방으로 돌아가기`;$('back').onclick=()=>join(j.code)}/* 새로고침하거나 창이 저절로 다시 열려도 하던 자리로 돌아간다 */const r0=role.get(),nm=$('name').value.trim();if(r0==='join'&&j&&nm)join(j.code);else if(r0==='class'||(r0==='team'||r0==='solo')&&nm){if(Host.saved(r0))hostGame(r0,1);else role.set('')}if(TEST)window.G={me,st,ui,setQ,cull,roomAt,get room(){return room},get qt(){return qt},get pr(){return pr},get fps(){return fps},get drawn(){return drawn},get tgt(){return tgt},get lob(){return lob},get host(){return host},get net(){return net},mates,D,nodes,send:o=>send(o),act,aim,key,blocked,ground,hitFix,openDoc,openPair,openBook,openMap,openEnd,close,A,cam,rd,scene,get mode(){return mode},join,relayVia:()=>net?.via,sig}}).catch(e=>$('load').textContent='현장을 불러오지 못했습니다. 새로고침해 주세요. '+e.message);
 requestAnimationFrame(frame);
