@@ -11,7 +11,7 @@ export class Host{
  load(s){this.on=s.on;this.N=s.N;this.ids=s.ids;this.code=s.code;s.G.forEach((g,i)=>this.G[i].S=Object.assign(fresh(),g));for(const p of s.P)this.P.set(p.sid,{...p,on:false,link:null,pos:null})}
  save(){if(!this.on&&!this.P.size)return;store.set('hb-host-'+this.kind,{ts:Date.now(),code:this.code,on:this.on,N:this.N,ids:this.ids,G:this.G.map(g=>g.S),P:[...this.P.values()].map(p=>({sid:p.sid,id:p.id,n:p.n,g:p.g}))});this.dirty=false}
  async start(){if(this.kind==='solo')return'';let err;const old=this.code;for(let i=0;i<9;i++){const n=this.net=new Net;n.on={msg:(l,m)=>this.msg(l,m),leave:l=>this.leave(l),join(){},lost(){},note(){}};try{await n.open(0,old&&i<7?old:String(1000+Math.random()*9000|0));this.code=n.code;this.open=true;return n.code}catch(e){err=e;n.dead=true;n.peer?.destroy();if(!e.taken)throw e;if(old&&i<7)await new Promise(r=>setTimeout(r,2500))}}throw err}
- step(){const n=performance.now(),dt=(n-this.last)/1000;this.last=n;if(this.on&&!this.hold)for(let g=1;g<=this.N;g++)if(this.live(g).length&&!this.G[g].S.res)this.G[g].S.t+=dt;if(this.dirty&&n-(this.sv||0)>2500){this.sv=n;this.save()}for(let g=1;g<=this.N;g++)this.flush(g)}
+ step(){const n=performance.now(),dt=Math.min(65,(n-this.last)/1000);this.last=n;if(this.on&&!this.hold)for(let g=1;g<=this.N;g++)if(this.live(g).length&&!this.G[g].S.res)this.G[g].S.t+=dt;if(this.dirty&&n-(this.sv||0)>2500){this.sv=n;this.save()}for(let g=1;g<=this.N;g++)this.flush(g)}
  list(g){return[...this.P.values()].filter(p=>p.g===g)}
  live(g){return this.list(g).filter(p=>p.on)}
  tell(p,m){if(!p.on)return;if(p.local)queueMicrotask(()=>p.local(JSON.parse(JSON.stringify(m))));else p.link?.send(JSON.stringify(m))}

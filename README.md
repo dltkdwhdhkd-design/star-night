@@ -28,6 +28,6 @@
 - 글, 정답, 실마리: `js/content.js` 한 파일
 - 그림이 있는 단서(별 사진, 기록지, 시간 눈금): `js/views.js`
 - 건물: `tools/rooms.py`를 고친 뒤 `tools`에서 `python3 export.py 3072 all 64 && python3 post.py` (bpy, numpy, pyoidn 필요). 벽지와 바닥은 `tex.py`, 종이와 핏자국은 `decal.py`.
-- 검사: `tools/solve_test.py`(걸어서 끝까지 풀리는지), `tools/aim_test.py`(걷기, 계단, 겨냥)
+- 검사: `node tools/logic_test.mjs`(정답, 실마리, 상태 맞춤), `tools/solve_test.py`(걸어서 끝까지 풀리는지), `tools/aim_test.py`(걷기, 계단, 겨냥)
 
 외부 라이브러리: three.js, PeerJS, MQTT.js, qrcode-generator (`lib/`).

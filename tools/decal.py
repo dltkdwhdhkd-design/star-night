@@ -92,7 +92,7 @@ d.line((100,100,100-38,100-26),fill=(20,20,20),width=6);d.line((100,100,100+40,1
 im=Image.new('RGBA',(200,200),(0,0,0,0));d=ImageDraw.Draw(im);d.ellipse((2,2,198,198),fill=(200,170,96),outline=(70,50,20),width=5)
 for i in range(72):
     a=i*math.pi/36;r=82 if i%6 else 72;d.line((100+r*math.sin(a),100-r*math.cos(a),100+92*math.sin(a),100-92*math.cos(a)),fill=(40,28,10),width=2 if i%6 else 4)
-d.line((100,100,152,60),fill=(120,20,10),width=5);d.ellipse((90,90,110,110),fill=(50,36,14));put('dial',im)
+d.line((100,100,46,51),fill=(120,20,10),width=5);d.ellipse((90,90,110,110),fill=(50,36,14));put('dial',im)
 # 풍경 그림
 def land(seed,sky,hill):
     q=np.random.default_rng(seed);w,h=220,150;im=Image.new('RGB',(w,h));px=np.zeros((h,w,3))
