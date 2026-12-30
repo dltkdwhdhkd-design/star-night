@@ -37,7 +37,7 @@ def mesh(ps):
             else:
                 x=np.cross(np.gradient(G,axis=1),np.gradient(G,axis=0));l=np.linalg.norm(x,axis=-1,keepdims=True);n=x/np.maximum(l,1e-9);n=np.where(l<1e-9,n[0,0],n)
         for t in(q[:,[0,1,2]],q[:,[0,2,3]]):F.append(t+b)
-        V.append(G.reshape(-1,3));N.append(np.asarray(n).reshape(-1,3));U.append(p['U'].reshape(-1,2));L.append(p.get('L',np.zeros(G.shape[:2]+(2,))).reshape(-1,2));T.append(np.tile(p['t'],(a*c_,1)));b+=a*c_
+        V.append(G.reshape(-1,3));N.append(np.asarray(n).reshape(-1,3));U.append(p['U'].reshape(-1,2));L.append(p.get('L',np.zeros(G.shape[:2]+(2,))).reshape(-1,2));T.append(np.tile(p['t'],(a*c_,1))*(1 if p.get('tv') is None else np.repeat(np.asarray(p['tv'],float),c_)[:,None]));b+=a*c_
     V,N,U,L,T,F=map(np.concatenate,(V,N,U,L,T,F));e=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1)>1e-9;return V,N,U,L,T,F[e]
 # 보이는 방만 그리려고, 벽의 면을 그 면이 향한 방으로 나눈다. 바깥 면은 ext:건물
 def rm_at(q,skip=()):
@@ -54,7 +54,7 @@ def vis(p):
     c=p['c'];G=p['G'];a,b=G.shape[:2]
     if p['n'] or not p.get('st') or c in('doors','out') or c in VTOP:return [(c,None)]
     C=(G[:-1,:-1]+G[:-1,1:]+G[1:,1:]+G[1:,:-1])/4;n=np.cross(G[0,-1]-G[0,0],G[-1,0]-G[0,0]);l=np.linalg.norm(n)
-    if l<1e-9 or a*b>400:return [(c,None)]
+    if l<1e-9 or a*b>6000:return [(c,None)]
     n=n/l;out={}
     for i in range(a-1):
         for j in range(b-1):
@@ -97,17 +97,19 @@ if MODE in('bake','all'):
     bpy.ops.wm.read_factory_settings(use_empty=True);sc=bpy.context.scene;sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.samples=SPP;sc.cycles.use_denoising=False;sc.cycles.max_bounces=10;sc.cycles.diffuse_bounces=8;sc.cycles.sample_clamp_indirect=6;sc.cycles.use_adaptive_sampling=False
     V,N,U,L,T,F=mesh(bake);TX=dict(plank=(.44,.28,.17),wood=(.58,.40,.25),plaster=(.83,.82,.80),paper=(.76,.73,.64),concrete=(.55,.55,.55),tile=(.76,.76,.76),fabric=(.72,.72,.72),metal=(.62,.62,.62),snow=(.92,.94,.97),brick=(.5,.3,.23),books=(.32,.26,.2),plain=(.88,.88,.88),decal=(.6,.58,.52))
     lin=lambda q:np.where(q<.04,q/12.9,((q+.055)/1.055)**2.4)
-    TRV=np.concatenate([np.full(p['G'].shape[0]*p['G'].shape[1],1. if p.get('tr') else 0.) for p in bake]);alb=np.concatenate([np.tile(np.clip(lin(np.array(TX[p['m']])*np.clip(p['t'],0,1)),.01,.9),(p['G'].shape[0]*p['G'].shape[1],1)) for p in bake])
+    TRV=np.concatenate([np.full(p['G'].shape[0]*p['G'].shape[1],1. if p.get('tr') else 0.) for p in bake]);alb=np.concatenate([np.clip(lin(np.array(TX[p['m']])*np.clip(np.tile(p['t'],(p['G'].shape[0]*p['G'].shape[1],1))*(1 if p.get('tv') is None else np.repeat(np.asarray(p['tv'],float),p['G'].shape[1])[:,None]),0,1)),.01,.9) for p in bake])
     img=bpy.data.images.new('LM',SZ,SZ,float_buffer=True,alpha=False);img.colorspace_settings.name='Non-Color'
     me=bpy.data.meshes.new('W');me.from_pydata(np.stack([V[:,0],-V[:,2],V[:,1]],-1).tolist(),[],F.tolist());uv=me.uv_layers.new(name='L');vi=np.empty(len(me.loops),'i4');me.loops.foreach_get('vertex_index',vi);uv.data.foreach_set('uv',L[vi].astype('f4').ravel());at_=me.attributes.new('alb','FLOAT_COLOR','POINT');at_.data.foreach_set('color',np.c_[alb,TRV].astype('f4').ravel())
     # 부드러운 면은 부드러운 법선으로
     me.polygons.foreach_set('use_smooth',np.ones(len(me.polygons),bool));me.normals_split_custom_set_from_vertices(np.stack([N[:,0],-N[:,2],N[:,1]],-1).tolist())
     ob=bpy.data.objects.new('W',me);sc.collection.objects.link(ob);m=bpy.data.materials.new('m');m.use_nodes=True;nt=m.node_tree;nt.nodes.clear();o=nt.nodes.new('ShaderNodeOutputMaterial');b=nt.nodes.new('ShaderNodeBsdfDiffuse');a=nt.nodes.new('ShaderNodeAttribute');a.attribute_name='alb';im=nt.nodes.new('ShaderNodeTexImage');im.image=img;nt.links.new(a.outputs['Color'],b.inputs['Color']);lp=nt.nodes.new('ShaderNodeLightPath');mx=nt.nodes.new('ShaderNodeMath');mx.operation='MAXIMUM';mu=nt.nodes.new('ShaderNodeMath');mu.operation='MULTIPLY';tr=nt.nodes.new('ShaderNodeBsdfTransparent');ms=nt.nodes.new('ShaderNodeMixShader')
     nt.links.new(lp.outputs['Is Shadow Ray'],mx.inputs[0]);nt.links.new(lp.outputs['Is Diffuse Ray'],mx.inputs[1]);nt.links.new(mx.outputs[0],mu.inputs[0]);nt.links.new(a.outputs['Alpha'],mu.inputs[1]);nt.links.new(mu.outputs[0],ms.inputs[0]);nt.links.new(b.outputs[0],ms.inputs[1]);nt.links.new(tr.outputs[0],ms.inputs[2]);nt.links.new(ms.outputs[0],o.inputs[0]);nt.nodes.active=im;im.select=True;me.materials.append(m)
-    w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;nt=w.node_tree;nt.nodes.clear();o=nt.nodes.new('ShaderNodeOutputWorld');b=nt.nodes.new('ShaderNodeBackground');g=nt.nodes.new('ShaderNodeTexGradient');tc=nt.nodes.new('ShaderNodeTexCoord');b.inputs[0].default_value=(.42,.58,.95,1);b.inputs[1].default_value=1.0;nt.links.new(b.outputs[0],o.inputs[0])
-    s=bpy.data.lights.new('s','SUN');s.energy=6.5;s.color=(1,.66,.36);s.angle=math.radians(1.2);so=bpy.data.objects.new('s',s);sc.collection.objects.link(so)
+    w=bpy.data.worlds.new('w');sc.world=w;w.use_nodes=True;nt=w.node_tree;nt.nodes.clear();o=nt.nodes.new('ShaderNodeOutputWorld');b=nt.nodes.new('ShaderNodeBackground');g=nt.nodes.new('ShaderNodeTexGradient');tc=nt.nodes.new('ShaderNodeTexCoord');b.inputs[0].default_value=(*SUN['sky'],1);b.inputs[1].default_value=SUN['s'];nt.links.new(b.outputs[0],o.inputs[0])
+    s=bpy.data.lights.new('s','SUN');s.energy=SUN['e'];s.color=SUN['c'];s.angle=math.radians(1.2);so=bpy.data.objects.new('s',s);sc.collection.objects.link(so)
     from mathutils import Vector
-    el=math.radians(15);az=math.radians(238);d=Vector((math.cos(el)*math.sin(az),math.cos(el)*math.cos(az),math.sin(el)));so.rotation_euler=d.to_track_quat('Z','Y').to_euler()
+    el=math.radians(SUN['el']);az=math.radians(SUN['az']);d=Vector((math.cos(el)*math.sin(az),math.cos(el)*math.cos(az),math.sin(el)));so.rotation_euler=d.to_track_quat('Z','Y').to_euler()
+    for x,y,z,e,col,r in LAMPS:
+        q=bpy.data.lights.new('l','POINT');q.energy=e;q.color=col;q.shadow_soft_size=r;qo=bpy.data.objects.new('l',q);qo.location=(x,-z,y);sc.collection.objects.link(qo)
     # 유난히 어두운 곳을 위한 옅은 빛은 넣지 않는다: 손전등이 필요하다
     bpy.context.view_layer.objects.active=ob;ob.select_set(True);sc.render.bake.use_pass_direct=True;sc.render.bake.use_pass_indirect=True;sc.render.bake.use_pass_color=False;sc.render.bake.margin=2
     bpy.ops.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'});print('bake',round(time.time()-t0),'s')

@@ -3,5 +3,5 @@
 import re,sys,glob,os
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');v=sys.argv[1]
 for f in glob.glob(R+'/js/*.js'):
-    s=open(f).read();open(f,'w').write(re.sub(r"(from ?'\./\w+\.js)(\?v=\d+)?'",rf"\1?v={v}'",s))
+    s=open(f).read();s=re.sub(r"(from ?'\./\w+\.js)(\?v=\d+)?'",rf"\1?v={v}'",s);open(f,'w').write(re.sub(r"(import\('\./\w+\.js)(\?v=\d+)?'",rf"\1?v={v}'",s))
 for f in(R+'/index.html',R+'/check.html'):s=open(f).read();open(f,'w').write(re.sub(r"(style\.css|game\.js|net\.js)\?v=\d+",rf"\1?v={v}",s))

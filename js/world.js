@@ -17,9 +17,9 @@ function mats(){for(const n of names){const o={map:maps[n],lightMap:lm,lightMapI
  M.glass??=new T.MeshBasicMaterial({color:0xbfd4e6,transparent:true,opacity:.13,depthWrite:false,side:T.DoubleSide});for(const c of Object.values(chunks))c.traverse(k=>{if(k.userData.m)k.material=M[k.userData.m]})}
 export async function setTier(t){tier=t;if(t>1)await Promise.all(names.map(async n=>{if(norm[n]===undefined)norm[n]=n==='decal'?null:await tex(n+'_n.jpg',0)}));if(tier!==t)return;if(lm)mats();}
 /* 이름이 map인 현장을 연다. 다른 현장이 열려 있으면 치우고 바꾼다 */
-let sky=null;export let map='';
+let sky=null,dk='';export let map='';
 export async function load(name,look,prog=()=>{}){
- const F=name==='obs'?'world':name,L=name==='obs'?'light':name;const [d,bin,l]=await Promise.all([get(`data/${F}.json${V}`,'json'),get(`data/${F}.bin${V}`,'arrayBuffer').then(b=>(prog(.45),b)),tex(`${L}${tier<2?'_s':''}.webp`,1,0),...names.map(async n=>maps[n]??=await tex(n+(n==='decal'?'.webp':'.jpg'),1,n!=='decal')),tier>1?setTier(2):0]);prog(.85);
+ const F=name==='obs'?'world':name,L=name==='obs'?'light':name;const [d,bin,l]=await Promise.all([get(`data/${F}.json${V}`,'json'),get(`data/${F}.bin${V}`,'arrayBuffer').then(b=>(prog(.45),b)),tex(`${L}${tier<2?'_s':''}.webp`,1,0),...names.map(async n=>{if(n==='decal'){const k=name==='obs'?'decal':name+'_decal';if(dk!==k){const t=await tex(k+'.webp',1,0);maps.decal?.dispose();maps.decal=t;dk=k}}else maps[n]??=await tex(n+'.jpg',1,1)}),tier>1?setTier(2):0]);prog(.85);
  for(const k in chunks){chunks[k].traverse(o=>o.geometry?.dispose());chunks[k].removeFromParent()}chunks={};for(const k in nodes)delete nodes[k];lm?.dispose();D=d;map=name;lm=l;lm.channel=1;lm.anisotropy=1;
  mats();
  for(const m of D.mesh){let o=m.o;const n=m.v,take=(C,k,b)=>{const a=new C(bin,o,n*k);o+=n*k*b;return a},g=new T.BufferGeometry;
@@ -27,7 +27,7 @@ export async function load(name,look,prog=()=>{}){
   const k=new T.Mesh(g,M[m.m]);k.userData.m=m.m;let par=chunks[m.c];if(!par){scene.add(par=chunks[m.c]=new T.Group);par.name=m.c}if(m.n){if(!nodes[m.n]){const q=nodes[m.n]=new T.Group;q.position.fromArray(D.piv[m.n]);par.add(q)}nodes[m.n].add(k)}else{par.add(k);k.matrixAutoUpdate=false}if(m.m==='decal')k.renderOrder=1}
  dress(look);portals();if(name==='obs')doorNote();prog(1)}
 /* 하늘과 안개, 창으로 드는 햇살 */
-const SKY={dusk:{t:[.25,.38,.62],m:[.50,.62,.80],b:[.93,.72,.52],g:[1,.55,.22],c:1,s:0},day:{t:[.24,.47,.80],m:[.52,.72,.93],b:[.86,.92,.96],g:[1,.93,.78],c:.55,s:0},night:{t:[.012,.018,.045],m:[.03,.045,.09],b:[.075,.10,.16],g:[.30,.36,.50],c:0,s:1}};
+const SKY={dusk:{t:[.25,.38,.62],m:[.50,.62,.80],b:[.93,.72,.52],g:[1,.55,.22],c:1,s:0},day:{t:[.24,.47,.80],m:[.52,.72,.93],b:[.86,.92,.96],g:[.42,.40,.34],c:.45,s:0},night:{t:[.012,.018,.045],m:[.03,.045,.09],b:[.075,.10,.16],g:[.30,.36,.50],c:0,s:1}};
 function dress(look={}){const k=SKY[look.sky||'dusk'],v=a=>new T.Vector3(...a),sun=v(look.sun||[-.819,.2588,.512]).normalize();
  if(!sky){sky=new T.Mesh(new T.SphereGeometry(230,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{s:{value:v([0,1,0])},t:{value:v([0,0,0])},m:{value:v([0,0,0])},b:{value:v([0,0,0])},g:{value:v([0,0,0])},c:{value:1},n:{value:0}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 d;uniform vec3 s,t,m,b,g;uniform float c,n;float hs(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}void main(){vec3 q=normalize(d);float h=max(q.y,0.),k=max(dot(q,s),0.);vec3 o=mix(b,m,smoothstep(0.,.32,h));o=mix(o,t,smoothstep(.25,.95,h));float w=sin(q.x*9.+q.y*26.)*.5+sin(q.z*13.-q.y*31.+2.)*.5;o+=vec3(.16,.09,.05)*c*smoothstep(.2,1.1,w)*(1.-smoothstep(.05,.45,h));o+=g*pow(k,6.)*.55*mix(1.,.25,n)+mix(vec3(1.,.85,.6),vec3(.8,.86,1.),n)*pow(k,90.)*mix(.7,.12,n)+vec3(1.)*smoothstep(.9992,.9996,k);if(n>.5){vec3 i=floor(q*150.);float r=hs(i);o+=vec3(.85,.9,1.)*step(.9965,r)*smoothstep(.32,.05,length(fract(q*150.)-.5))*smoothstep(.04,.3,h);}gl_FragColor=vec4(o,1.);}`}));sky.renderOrder=-5;scene.add(sky);
   flash.position.set(.18,-.14,.05);flash.target.position.set(0,-.05,-5);cam.add(flash,flash.target);scene.add(cam)}
@@ -35,13 +35,13 @@ function dress(look={}){const k=SKY[look.sky||'dusk'],v=a=>new T.Vector3(...a),s
 }
 /* ---------- 보이는 방만 그린다 ---------- 문이나 창으로 이어져 보이는 방만 따라간다. 닫힌 문 너머는 그리지 않는다 */
 const PT={},R4=[-1,-1,1,1],pv=new T.Vector4,VP=new T.Matrix4;
-function portals(){for(const k in PT)delete PT[k];const add=(a,b,q,door)=>{(PT[a]??=[]).push({to:b,q,door});(PT[b]??=[]).push({to:a,q,door})},W=D.vis;for(const d of D.door){const [a,b]=W.door[d.id],[x,y,z]=d.p,w=d.w,h=d.h;add(a,b,d.ax==='x'?[[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z]]:[[x,y,z],[x,y,z+w],[x,y+h,z+w],[x,y+h,z]],d.id)}for(const [a,b] of W.link)add(a,b,null);for(const [c,...q] of W.win){const r=c==='roof'?'stair':c;(PT[r]??=[]).push({to:'out',q:[0,3,6,9].map(i=>q.slice(i,i+3)),win:1})}}
+function portals(){for(const k in PT)delete PT[k];const add=(a,b,q,door)=>{(PT[a]??=[]).push({to:b,q,door});(PT[b]??=[]).push({to:a,q,door})},W=D.vis;for(const d of D.door){const [a,b]=W.door[d.id],[x,y,z]=d.p,w=d.w,h=d.h;add(a,b,d.ax==='x'?[[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z]]:[[x,y,z],[x,y,z+w],[x,y+h,z+w],[x,y+h,z]],d.id)}for(const [a,b,q] of W.link)add(a,b,q?[0,3,6,9].map(i=>q.slice(i,i+3)):null);for(const [c,...q] of W.win){const r=c==='roof'?'stair':c;(PT[r]??=[]).push({to:'out',q:[0,3,6,9].map(i=>q.slice(i,i+3)),win:1})}}
 function clip(q,r){let a=9,b=9,c=-9,d=-9;for(const p of q){pv.set(p[0],p[1],p[2],1).applyMatrix4(VP);if(pv.w<.08)return Math.hypot(p[0]-cam.position.x,p[1]-cam.position.y,p[2]-cam.position.z)<4||q.some(z=>(pv.set(z[0],z[1],z[2],1).applyMatrix4(VP),pv.w>.08))?r:null;const x=pv.x/pv.w,y=pv.y/pv.w;a=Math.min(a,x);c=Math.max(c,x);b=Math.min(b,y);d=Math.max(d,y)}a=Math.max(a-.01,r[0]);b=Math.max(b-.01,r[1]);c=Math.min(c+.01,r[2]);d=Math.min(d+.01,r[3]);return a<c&&b<d?[a,b,c,d]:null}
-let seen={};const isOut=r=>r==='out'||r==='roof';
+let seen={};let days=['out','roof'];export const setDays=d=>days=d;const isOut=r=>days.includes(r);
 function walk(r,rc,path){seen[r]=1;if(path.length>7)return;for(const p of PT[r]||[]){if(path.includes(p.to))continue;if(p.door&&Math.abs(nodes['door:'+p.door]?.rotation.y||0)<.004)continue;const q=p.q?clip(p.q,rc):rc;if(!q)continue;if(p.to==='out'){seen.out=1;continue}walk(p.to,q,[...path,p.to])}}
 export function cull(p,rm){sky.position.set(p.x,0,p.z);cam.updateMatrixWorld();VP.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);seen={};const B=D.vis.bld,bld=k=>k.startsWith('ext:')?k.slice(4):B[k]||'a';
  if(rm==='dome'&&map==='obs'&&Math.hypot(p.x-12,p.z+21)>4.6)rm='out';
- if(!rm||isOut(rm)){for(const k in chunks)chunks[k].visible=k!=='tunnel'||Math.hypot(p.x-21,p.z+4)<13;for(const d of D.door)nodes['door:'+d.id].visible=true;return}
+ if(!rm||isOut(rm)){for(const k in chunks)chunks[k].visible=k!=='tunnel'||map!=='obs'||Math.hypot(p.x-21,p.z+4)<13;for(const d of D.door)nodes['door:'+d.id].visible=true;return}
  walk(rm,R4,[rm]);const my=B[rm]||'a',V=D.vis.door;for(const k in chunks)chunks[k].visible=k==='doors'||!!seen[k]||k==='domeout'&&!!seen.dome||!!seen.out&&(k==='out'||k==='roof'&&(my!=='a'||!!seen.stair)||k.startsWith('ext:')||bld(k)!==my&&k!=='tunnel');for(const id in V)nodes['door:'+id].visible=!!(seen[V[id][0]]||seen[V[id][1]])}
 export const shown=()=>Object.keys(chunks).filter(k=>chunks[k].visible);
 /* 관리실 문에 붙은 쪽지. 문을 따라 움직인다 */

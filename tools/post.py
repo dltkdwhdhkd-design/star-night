@@ -30,8 +30,9 @@ for x,y,w,h in px:
     k1=np.clip((.90-l)/.45,0,1)[...,None];k2=np.clip((.32-l)/.22,0,1)[...,None];q=c*(1-k1)+b1*k1;q=q*(1-k2)+b2*k2
     g=(q@YW)[...,None];t=np.array([.80,1.02,1.22],'f4')*g;k3=.55*k2+.45*np.clip((.05-l)/.035,0,1)[...,None];o[sl]=q*(1-k3)+t*k3 # 어두운 곳의 붉고 푸른 얼룩은 옅은 하늘빛으로
 O=pad(o,L);lum=O@np.array([.25,.6,.15],'f4')+1e-6
-A,M=260.,9.;n=np.log1p(A*lum)/np.log1p(A*M);C=O/lum[...,None];C=1+(C-1)*.85;R=np.clip(C*n[...,None]+np.array([.010,.011,.015]),0,1)
+A,M=260.,9.;n=np.log1p(A*lum)/np.log1p(A*M);n=n**dict(lodge=.84).get(MAP,1) # 산장은 낮이라 어두운 구석만 조금 밝힌다
+C=O/lum[...,None];C=1+(C-1)*.85;R=np.clip(C*n[...,None]+np.array([.010,.011,.015]),0,1)
 s=np.where(R<.0031308,R*12.92,1.055*R**(1/2.4)-.055);s=s+np.random.default_rng(0).uniform(-.5,.5,s.shape[:2]+(1,))/255
 im=Image.fromarray((np.clip(s,0,1)*255+.5).astype('u1')[::-1]);im.save(f'../tex/{N_}.webp',quality=90,method=6)
-if S>2048:im.resize((2048,2048),Image.LANCZOS).save(f'../tex/{N_}_s.webp',quality=88,method=6)
+im.resize((min(S,2048),)*2,Image.LANCZOS).save(f'../tex/{N_}_s.webp',quality=88,method=6)
 

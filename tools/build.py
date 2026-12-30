@@ -7,9 +7,9 @@ BR=('brick',c(.92,.90,.88));WHITE=('plaster',c(.95,.94,.92))
 H1,H2=0,3.2
 WALLS=[]
 @struct
-def wall(ax,k,a0,a1,y0,y1,neg,pos,op=(),t=.16,chunk=None,cap=0):
+def wall(ax,k,a0,a1,y0,y1,neg,pos,op=(),t=.16,chunk=None,cap=0,yy=()):
     """ax='x': x방향으로 뻗고 z=k. neg는 z가 작은 쪽 마감, pos는 큰 쪽 마감. 한쪽 면은 구멍 뚫린 한 장으로 만들어 이음매가 없다"""
-    op=sorted(op);WALLS.append((ax,k,a0,a1,y0,y1,neg,pos,t,chunk));us=sorted({a0,a1,*[v for o in op for v in o[:2]]});ys=sorted({y0,y1,*[min(max(v,y0),y1) for o in op for v in o[2:]]})
+    op=sorted(op);WALLS.append((ax,k,a0,a1,y0,y1,neg,pos,t,chunk));us=sorted({a0,a1,*[v for o in op for v in o[:2]]});ys=sorted({y0,y1,*yy,*[min(max(v,y0),y1) for o in op for v in o[2:]]})
     def P3(a,y,o):return (a,y,k+o) if ax=='x' else (k+o,y,a)
     with at(chunk=chunk):
         for sd,(m,tt) in((-1,neg),(1,pos)):
@@ -28,7 +28,7 @@ def wall(ax,k,a0,a1,y0,y1,neg,pos,op=(),t=.16,chunk=None,cap=0):
         if cap:
             if ax=='x':quad((a0,y1,k+h),(a1,y1,k+h),(a1,y1,k-h),(a0,y1,k-h),*pos)
             else:quad((k-h,y1,a1),(k+h,y1,a1),(k+h,y1,a0),(k-h,y1,a0),*pos)
-    cuts=[a0]+[v for o in op if o[2]<=y0+.01 for v in o[:2]]+[a1]
+    cuts=[a0]+[v for o in op if o[2]<=y0+.01 or min(abs(o[2]),abs(o[2]-globals().get('F2',0)))<.02 for v in o[:2]]+[a1]
     for i in range(0,len(cuts),2):
         if cuts[i+1]-cuts[i]>.01:
             if ax=='x':solid(cuts[i],k-t/2,cuts[i+1],k+t/2,y0,y1)
