@@ -1,5 +1,5 @@
-import {T,QA} from './casekit.js?v=13';
-import {asks} from './content.js?v=13';
+import {T,QA} from './casekit.js?v=14';
+import {asks} from './content.js?v=14';
 // 사건의 모든 글. 읽을거리 하나가 한 항목이다.
 // t 제목, r 찾은 곳, p 종이(form 서류, letter 편지지, note 공책, receipt 영수증, news 신문, cert 인증서, sign 안내판, navy 그림판, brass 놋쇠판, 없으면 물건)
 // a 물건을 본 느낌(종이 위쪽), h 종이에 적힌 글, z 종이 아래쪽 설명, v 그림(views.js), key 함께 얻는 열쇠

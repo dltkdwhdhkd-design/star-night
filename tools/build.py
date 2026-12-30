@@ -80,6 +80,7 @@ def door(id,ax,k,a,b,y,t=.16,tint=DK,h=2.1,steel=0,chunk='doors'):
                     for q in((px0,py0,px1,py0+.03),(px0,py1-.03,px1,py1),(px0,py0,px0+.03,py1),(px1-.03,py0,px1,py1)):box(q[0],q[1],min(z,sg*d),q[2],q[3],max(z,sg*d),'wood',tuple(v*.8 for v in tint),skip='ns'.replace('s' if sg>0 else 'n',''))
             with at(w-.09,1.02,sg*(d+.01)):rod((0,0,0),(0,0,sg*.05),.012,'metal',BRASS);rod((0,0,sg*.05),(-.11,0,sg*.05),.011,'metal',BRASS)
     DOOR.append(dict(id=id,p=[piv[0],y,piv[2]],ax=ax,w=round(w,3),h=h))
+CURZ=.10 # 커튼이 벽에서 떨어진 거리
 @struct
 def window(ax,k,a,b,ya,yb,t=.25,nx=2,ny=2,cur=None,side=1,chunk=None):
     """창틀과 유리. side: 방 안쪽 방향(+1이면 좌표가 큰 쪽)"""
@@ -91,10 +92,10 @@ def window(ax,k,a,b,ya,yb,t=.25,nx=2,ny=2,cur=None,side=1,chunk=None):
             for q in((a,ya,b,ya+f),(a,yb-f,b,yb),(a,ya+f,a+f,yb-f),(b-f,ya+f,b,yb-f)):box(q[0],q[1],-.03,q[2],q[3],.03,'wood',F)
             for i in range(1,nx):x=a+(b-a)*i/nx;box(x-.018,ya+f,-.018,x+.018,yb-f,.018,'wood',F,skip='tb')
             for i in range(1,ny):y=ya+(yb-ya)*i/ny;box(a+f,y-.018,-.017,b-f,y+.018,.017,'wood',F,skip='we')
-            s=side;box(a-.04,ya-.04,s*.03 if s>0 else -t/2-.06,b+.04,ya,t/2+.06 if s>0 else -.03,'wood',F)
+            s=side;box(a-.04,ya-.034,s*.03 if s>0 else -t/2-.06,b+.04,ya+.006,t/2+.06 if s>0 else -.03,'wood',F)
             quad((a,ya,0),(b,ya,0),(b,yb,0),(a,yb,0),'glass',nob=1,uv=(0,0,1,1));WIN.append([S.chunk,*[round(float(v),3) for q in tp([(a,ya,0),(b,ya,0),(b,yb,0),(a,yb,0)]) for v in q]])
             if cur:
-                z=s*(t/2+.10);rod((a-.2,yb+.12,z),(b+.2,yb+.12,z),.012,'metal',BRASS)
+                z=s*(t/2+CURZ);rod((a-.2,yb+.12,z),(b+.2,yb+.12,z),.012,'metal',BRASS)
                 for lo,hi in((a-.17,a+.2),(b-.2,b+.17)):
                     X=np.linspace(lo,hi,15);G=np.array([[(x,y,z+.028*math.sin(i*1.35)*(1 if y>ya else 1.25)) for i,x in enumerate(X)] for y in(max(ya-.55,.06+(H2 if ya>3 else 0)),yb+.12)])
                     patch(G,.6,yb-ya+.6,'fabric',cur,smooth=True);patch(G[:,::-1],.6,yb-ya+.6,'fabric',cur,smooth=True)

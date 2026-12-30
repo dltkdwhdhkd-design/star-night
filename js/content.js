@@ -3,7 +3,7 @@ export const STAGES=[
  {id:'lodge',t:'눈에 갇힌 산장',lv:1,min:'40분쯤',y:'1994년 1월, 강원도',sci:'열의 이동, 상태 변화',d:'눈보라로 길이 끊긴 밤, 산장 주인이 안에서 잠긴 방에서 죽었다. 구조대는 술에 취해 넘어진 사고라고 했다.'},
  {id:'theater',t:'막이 내린 극장',lv:2,min:'50분쯤',y:'1991년 10월, 바닷가 도시',sci:'소리의 속력, 전기 회로, 열팽창',d:'불이 꺼진 27초 사이에 극단 대표가 총에 맞았다. 소품 권총을 쏜 배우가 벌을 받았다. 그는 빈 총이었다고 한다.'},
  {id:'obs',t:'별이 멈춘 밤',lv:3,min:'90분쯤',y:'1998년 2월, 한별천문대',sci:'별의 일주 운동, 달의 위상, 남중',d:'천문대 관장이 사다리에서 떨어져 죽었다. 경찰은 사고라고 했다. 공소시효는 이틀 남았다.'}];
-const MOD={lodge:()=>import('./case_lodge.js?v=13'),theater:()=>import('./case_theater.js?v=13'),obs:()=>import('./case_obs.js?v=13')};
+const MOD={lodge:()=>import('./case_lodge.js?v=14'),theater:()=>import('./case_theater.js?v=14'),obs:()=>import('./case_obs.js?v=14')};
 export let stage='',CFG,PEOPLE,DOC,GIST,BOX,DOORN,LOCK,DED,goal,PART,REP,HINT,TRUTH,EPI,SCI,ALIAS,VIEWS,replay,TOTAL=0;
 export async function use(id){if(id===stage)return;let m,k=0;for(;;)try{m=await MOD[id]();break}catch(e){if(++k>4)throw e;await new Promise(r=>setTimeout(r,500*k))}({CFG,PEOPLE,DOC,GIST,BOX,DOORN,LOCK,DED,goal,PART,REP,HINT,TRUTH,EPI,SCI,ALIAS,VIEWS,replay}=m);TOTAL=Object.keys(DOC).length;stage=id}
 /* 추리: 2 맞음, 1 거의, 0 아님 */

@@ -67,6 +67,6 @@
 - 건물: `tools/map_lodge.py`, `tools/map_theater.py`, 천문대는 `tools/rooms.py`. 고친 뒤 `tools`에서 `MAP=lodge python3 export.py 2560 all 64 && MAP=lodge python3 post.py` (천문대는 `MAP` 없이 3072). 색만 바꾸면 `all 64` 대신 `geo`. bpy, numpy, pyoidn 필요
 - 수첩에서 크게 보는 물건 사진: `tools/props.py`로 만들고 `tools/props_post.py`로 다듬어 넣는다
 - 소리: `tools/sound.py` (음원 출처는 `snd/SOURCES.md`), 게임에서 울리는 방식은 `js/audio.js`
-- 검사: `node tools/logic_test.mjs`(정답, 실마리, 상태 맞춤), `tools/solve_test.py 사건`(걸어서 끝까지 풀리는지, 겨냥), `tools/hole_test.py`(보이는 방만 그려도 빈 곳이 없는지), `tools/aim_test.py`(천문대 걷기, 계단), `tools/leak.py`(벽과 바닥의 틈), `tools/check_props.py`(떠 있거나 벽을 뚫은 물건)
+- 검사: `node tools/logic_test.mjs`(정답, 실마리, 상태 맞춤), `tools/solve_test.py 사건`(걸어서 끝까지 풀리는지, 겨냥), `tools/hole_test.py`(보이는 방만 그려도 빈 곳이 없는지), `tools/aim_test.py`(천문대 걷기, 계단), `tools/leak_test.py`(문과 창을 닫고 틈이 있는지), `tools/check_props.py`(떠 있거나 벽을 뚫은 물건)
 
 외부 라이브러리: three.js, PeerJS, MQTT.js, qrcode-generator (`lib/`).

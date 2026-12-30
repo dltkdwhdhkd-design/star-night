@@ -45,3 +45,7 @@ def ring(w,h,c,seed,al=150):
 put('stain_w',ring(240,190,(214,206,190),4,165));put('stain_t',ring(420,300,(92,52,22),9,200));put('melt',ring(260,180,(62,34,20),12,235))
 im=paper(230,330,(228,222,204));d=ImageDraw.Draw(im);txt(d,115,34,'등유 난로',F(SER,26));txt(d,115,64,'사용 설명서',F(SER,19));d.rounded_rectangle((60,96,170,226),10,outline=INK,width=4);d.rectangle((74,120,156,176),outline=INK,width=3);d.ellipse((104,188,126,210),outline=INK,width=3);scrib(d,24,256,180,4,18,INK,2);put('manual',im)
 im=Image.new('RGB',(300,220),(176,38,30));d=ImageDraw.Draw(im);txt(d,150,54,'산악 구조대',F(SAN,30),(250,240,220));txt(d,150,104,'조난 신고 무전',F(SAN,24),(250,240,220));txt(d,150,158,'채널 9',F(SAN,40),(255,232,120));put('sos',im)
+
+# 손님 방 2에 꽂힌 즉석 사진 세 장
+for n,f,t in(('snap1','o1_shed',"'94 1 15 21:55"),('snap2','o1_ice1',"'94 1 15 16:40"),('snap3','o1_ice2',"'94 1 16 09:10")):
+    m=Image.open(f'../img/{f}.webp').convert('RGB').resize((200,133),Image.LANCZOS);d=ImageDraw.Draw(m);txt(d,146,122,t,F(SAN,13),(255,150,60));im=Image.new('RGB',(216,176),(240,238,230));im.paste(m,(8,8));put(n,im)
