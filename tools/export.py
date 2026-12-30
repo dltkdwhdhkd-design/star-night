@@ -39,8 +39,44 @@ def mesh(ps):
         for t in(q[:,[0,1,2]],q[:,[0,2,3]]):F.append(t+b)
         V.append(G.reshape(-1,3));N.append(np.asarray(n).reshape(-1,3));U.append(p['U'].reshape(-1,2));L.append(p.get('L',np.zeros(G.shape[:2]+(2,))).reshape(-1,2));T.append(np.tile(p['t'],(a*c_,1)));b+=a*c_
     V,N,U,L,T,F=map(np.concatenate,(V,N,U,L,T,F));e=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1)>1e-9;return V,N,U,L,T,F[e]
+# 보이는 방만 그리려고, 벽의 면을 그 면이 향한 방으로 나눈다. 바깥 면은 ext:건물
+def rm_at(q,skip=()):
+    # 먼저 그 층의 바닥과 천장 사이에 있는 방을 찾고, 없을 때만 넉넉하게 본다 (아래층 벽의 윗부분이 위층 방으로 넘어가지 않게)
+    for lo,hi in((.12,.2),(.7,.3)):
+        b=None;ba=1e9
+        for r in ROOM:
+            a,z,x,w=r['r']
+            if r['id'] in skip or q[1]>VTOP.get(r['id'],99) or not(a-.01<=q[0]<=x+.01 and z-.01<=q[2]<=w+.01 and r['y']-lo<=q[1]<=r['y']+r['h']+hi):continue
+            s=(x-a)*(w-z)
+            if s<ba:ba=s;b=r['id']
+        if b:return b
+def vis(p):
+    c=p['c'];G=p['G'];a,b=G.shape[:2]
+    if p['n'] or not p.get('st') or c in('doors','out') or c in VTOP:return [(c,None)]
+    C=(G[:-1,:-1]+G[:-1,1:]+G[1:,1:]+G[1:,:-1])/4;n=np.cross(G[0,-1]-G[0,0],G[-1,0]-G[0,0]);l=np.linalg.norm(n)
+    if l<1e-9 or a*b>400:return [(c,None)]
+    n=n/l;out={}
+    for i in range(a-1):
+        for j in range(b-1):
+            q=C[i,j];k=c
+            if min(p['w'],p['h'])<=.27: # 문이 뚫린 자리의 옆면은 문과 함께 늘 그린다
+                for d in DOOR:
+                    x,y,z=d['p'];u,v,t=(q[0]-x,q[1]-y,q[2]-z) if d['ax']=='x' else (q[2]-z,q[1]-y,q[0]-x)
+                    if abs(t)<.16 and -.12<u<d['w']+.12 and -.1<v<d['h']+.12:k='doors'
+            if k!='doors' and abs(n[1])<.5:
+                r=rm_at(q+n*.22)
+                k=('ext:'+BLD.get(c,'a')) if r in(None,'out') else r
+            out.setdefault(k,np.ones((a-1,b-1),bool))[i,j]=False
+    return list(out.items())
 grp={}
-for p in P:grp.setdefault((p['c'],p['n'] or '',p['m']),[]).append(p)
+for p in P:
+    for k,dr in vis(p):
+        q=p
+        if dr is not None:q=dict(p,drop=dr if p.get('drop') is None else dr|p['drop'])
+        if q.get('drop') is not None and q['drop'].all():continue
+        grp.setdefault((k,p['n'] or '',p['m']),[]).append(q)
+SIDE=lambda d:[rm_at((d['p'][0]+(d['w']/2 if d['ax']=='x' else s),d['p'][1]+1,d['p'][2]+(s if d['ax']=='x' else d['w']/2))) or 'out' for s in(-.35,.35)]
+VIS=dict(door={d['id']:SIDE(d) for d in DOOR},win=WIN,link=LINKS,bld=BLD);print('문이 잇는 방',VIS['door'])
 piv={'door:'+d['id']:d['p'] for d in DOOR};piv['shelf']=[20.95,0,.42];piv.update({'c:'+q['id']:q['o'] for q in CONT})
 if MODE=='geo' or MODE=='all':
     out=bytearray();meta=[];tri=0
@@ -52,8 +88,9 @@ if MODE=='geo' or MODE=='all':
         for q in parts:out+=q
         while len(out)%4:out+=b'\0'
         meta.append(dict(c=ch,n=nd,m=m,o=o,v=n,i=len(F)*3,w=int(n>65535)))
-    open('../data/world.bin','wb').write(out)
-    json.dump(dict(mesh=meta,col=COL,floor=FLOOR,ramp=RAMP,item=ITEM,door=DOOR,room=ROOM,piv=piv,box=CONT,eye=[float(v) for v in EYE]),open('../data/world.json','w'),ensure_ascii=False,separators=(',',':'));print('tris',tri,'bytes',len(out),'meshes',len(meta),'items',len(ITEM))
+    F_='world' if MAP=='obs' else MAP
+    open(f'../data/{F_}.bin','wb').write(out)
+    json.dump(dict(mesh=meta,col=COL,floor=FLOOR,ramp=RAMP,item=ITEM,door=DOOR,room=ROOM,piv=piv,box=CONT,vis=VIS,**(dict(eye=[float(v) for v in EYE]) if MAP=='obs' else {}),big=1),open(f'../data/{F_}.json','w'),ensure_ascii=False,separators=(',',':'));print('tris',tri,'bytes',len(out),'meshes',len(meta),'items',len(ITEM))
 if MODE in('bake','all'):
     import bpy
     SPP=int(sys.argv[3]) if len(sys.argv)>3 else 64;t0=time.time()
@@ -74,5 +111,5 @@ if MODE in('bake','all'):
     # 유난히 어두운 곳을 위한 옅은 빛은 넣지 않는다: 손전등이 필요하다
     bpy.context.view_layer.objects.active=ob;ob.select_set(True);sc.render.bake.use_pass_direct=True;sc.render.bake.use_pass_indirect=True;sc.render.bake.use_pass_color=False;sc.render.bake.margin=2
     bpy.ops.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'});print('bake',round(time.time()-t0),'s')
-    px=np.empty(SZ*SZ*4,'f4');img.pixels.foreach_get(px);np.save('/tmp/lm.npy',px.reshape(SZ,SZ,4)[...,:3])
-    json.dump([p['px'] for p in bake],open('/tmp/lm.json','w'))
+    px=np.empty(SZ*SZ*4,'f4');img.pixels.foreach_get(px);np.save(f'/tmp/lm_{MAP}.npy',px.reshape(SZ,SZ,4)[...,:3])
+    json.dump([p['px'] for p in bake],open(f'/tmp/lm_{MAP}.json','w'))

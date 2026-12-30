@@ -92,7 +92,7 @@ def window(ax,k,a,b,ya,yb,t=.25,nx=2,ny=2,cur=None,side=1,chunk=None):
             for i in range(1,nx):x=a+(b-a)*i/nx;box(x-.018,ya+f,-.018,x+.018,yb-f,.018,'wood',F,skip='tb')
             for i in range(1,ny):y=ya+(yb-ya)*i/ny;box(a+f,y-.018,-.017,b-f,y+.018,.017,'wood',F,skip='we')
             s=side;box(a-.04,ya-.04,s*.03 if s>0 else -t/2-.06,b+.04,ya,t/2+.06 if s>0 else -.03,'wood',F)
-            quad((a,ya,0),(b,ya,0),(b,yb,0),(a,yb,0),'glass',nob=1,uv=(0,0,1,1))
+            quad((a,ya,0),(b,ya,0),(b,yb,0),(a,yb,0),'glass',nob=1,uv=(0,0,1,1));WIN.append([S.chunk,*[round(float(v),3) for q in tp([(a,ya,0),(b,ya,0),(b,yb,0),(a,yb,0)]) for v in q]])
             if cur:
                 z=s*(t/2+.10);rod((a-.2,yb+.12,z),(b+.2,yb+.12,z),.012,'metal',BRASS)
                 for lo,hi in((a-.17,a+.2),(b-.2,b+.17)):
@@ -211,4 +211,6 @@ def rack(t=IRON,w=1.2,h=1.9,d=.4,n=4): # 철제 선반
 def crate(w=.4,h=.28,d=.3,t=c(.72,.60,.42)):box(-w/2,0,0,w/2,h,d,'wood',t,skip='b')
 def drum(t=c(.24,.34,.44)):
     lathe([(.28,0),(.29,.02),(.28,.05),(.28,.28),(.295,.3),(.28,.32),(.28,.58),(.295,.6),(.28,.62),(.28,.85),(.29,.87),(.27,.88)],'metal',t,18);cyl(.27,.86,.865,'metal',t,18);solid(-.25,-.25,.25,.25,0,.9)
-exec(open('rooms.py').read())
+import os
+MAP=os.environ.get('MAP','obs')
+exec(open('rooms.py' if MAP=='obs' else f'map_{MAP}.py').read())

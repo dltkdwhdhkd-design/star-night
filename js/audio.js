@@ -8,6 +8,7 @@ const RV={small:[.45,5200,.10],hall:[.95,4200,.15],hard:[1.25,6200,.20],tunnel:[
 const RM={hall:'hall',study:'hall',land:'hall',kitchen:'hard',dark:'hard',boiler:'hard',stair:'hard',tunnel:'tunnel',dome:'dome',out:'',roof:''},revOf=r=>RM[r]??'small';
 const BED={out:{out:.9},roof:{out:1.15},dome:{dome:.95},prep:{dome:.2,house:.6},tunnel:{tunnel:.75},stair:{house:.75,out:.14},title:{out:.32}};
 const LEN=40.5;
+export const setLow=v=>{if(low===!!v)return;low=!!v;for(const k in conv){try{conv[k].disconnect()}catch{}delete conv[k]}};
 export function init(o){low=o.low;walls=o.walls;fetch('snd/sfx.bin'+V).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{raw=b;unpack()}).catch(()=>{});
  const g=()=>wake();for(const k of['pointerdown','keydown','touchend'])addEventListener(k,g,{capture:true,passive:true});document.addEventListener('visibilitychange',()=>{if(C)document.hidden?C.suspend().catch(()=>{}):C.resume().catch(()=>{})})}
 export function wake(){if(!C){try{C=new(self.AudioContext||self.webkitAudioContext)({latencyHint:'interactive'})}catch{return}

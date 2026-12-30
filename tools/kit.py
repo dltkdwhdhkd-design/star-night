@@ -1,7 +1,7 @@
 # 모든 면을 네모 격자 조각(patch)으로 만든다. 조각마다 빛 지도 자리를 하나씩 받는다.
 import numpy as np,math,json
 DEC=json.load(open('decal.json'));GEO=json.load(open('decal_geo.json'))
-CONT=[];P=[];COL=[];FLOOR=[];RAMP=[];ITEM={};DOOR=[];ROOM=[];NODE={};LIGHT=[]
+CONT=[];WIN=[];LINKS=[];BLD={};VTOP={};P=[];COL=[];FLOOR=[];RAMP=[];ITEM={};DOOR=[];ROOM=[];NODE={};LIGHT=[]
 class S:chunk='base';M=np.eye(4);dens=1.0;node=None
 def mat(x=0,y=0,z=0,ry=0,rx=0,rz=0):
     a,b,c=[math.radians(q) for q in(rx,ry,rz)];ca,sa,cb,sb,cc,sc=math.cos(a),math.sin(a),math.cos(b),math.sin(b),math.cos(c),math.sin(c)

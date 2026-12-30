@@ -1,6 +1,6 @@
 // 방을 연 기기가 맡는 일: 모둠마다 수사 상태를 갖고, 들어온 요청을 확인해 모두에게 알린다
-import {Net,every} from './net.js?v=9';
-import {fresh,apply,sig} from './state.js?v=9';
+import {Net,every} from './net.js?v=10';
+import {fresh,apply,sig} from './state.js?v=10';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 export {store};
 export const MAXG=10,MAXP=6;
@@ -26,7 +26,7 @@ export class Host{
  flush(g){const L=this.live(g),n=performance.now();if(L.length<2)return;let m;for(const p of L)if(p.pd&&n-(p.pl||0)>(p.link?.via==='중계'?320:140)){p.pd=0;p.pl=n;m??=['ps',L.filter(p=>p.pos).map(p=>[p.id,...p.pos])];this.tell(p,m)}}
  op(g,o,p){if(!this.on||!g||!Array.isArray(o))return;const q=this.G[g],who=p?[p.id,p.n]:[0,'본부'],live=this.live(g).map(x=>x.id);if((o[0]==='end'||(o[0]==='hint'&&o[1]))&&p)return;if(!apply(q.S,o,who,live)){if(p&&o[0]==='door')this.full(p);return}q.seq++;/* 중계로 이어진 사람이 있으면 바로 뒤에 지문을 두 번 더 보내 빠진 것을 빨리 찾는다 */if(o[0]!=='push')for(const x of this.live(g))if(x.link?.via==='중계')x.hq=2;const m=['o',o,who,live,q.S.t,q.seq];for(const x of this.live(g))this.tell(x,m);this.dirty=true;this.view()}
  move(p,g,self){if(!this.cls||g<0||g>this.N||g===p.g||(self&&this.on&&p.g))return;if(g&&this.list(g).length>=MAXP){const x=this.list(g).find(q=>!q.on);if(!x)return this.tell(p,['no','그 모둠은 여섯 명이 찼습니다.']);x.g=0}p.g=g;p.pos=null;this.push();this.full(p)}
- leave(l){const p=this.P.get(l.pid);if(!p||p.link!==l)return;p.on=false;p.pos=null;if(!this.on)setTimeout(()=>{if(!p.on&&!this.on){this.P.delete(p.sid);this.push()}},20000);this.push()}
+ leave(l){const p=this.P.get(l.pid);if(!p||p.link!==l)return;p.on=false;p.pos=null;p.cut=(p.cut||0)+1;if(!this.on)setTimeout(()=>{if(!p.on&&!this.on){this.P.delete(p.sid);this.push()}},20000);this.push()}
  spread(){for(const p of this.P.values())if(!p.g&&p.on){let b=0,n=99;for(let g=1;g<=this.N;g++){const c=this.list(g).length;if(c<n&&c<MAXP){n=c;b=g}}if(b)p.g=b}this.push();for(const p of this.P.values())this.full(p)}
  begin(){this.on=true;this.push();for(const p of this.P.values())this.full(p)}
  setHold(v){this.hold=v;this.push()}

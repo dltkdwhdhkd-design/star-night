@@ -11,17 +11,18 @@ const rid=()=>Math.random().toString(36).slice(2,10),now=()=>performance.now();
 let wk,wn=0;const wf=new Map;
 export function every(ms,f){try{if(wk===undefined){wk=new Worker(URL.createObjectURL(new Blob(['const T={};onmessage=e=>{const[i,m]=e.data;if(m)T[i]=setInterval(()=>postMessage(i),m);else{clearInterval(T[i]);delete T[i]}}'],{type:'text/javascript'})));wk.onmessage=e=>wf.get(e.data)?.()}}catch{wk=null}
  if(!wk){const t=setInterval(f,ms);return()=>clearInterval(t)}const i=++wn;wf.set(i,f);wk.postMessage([i,ms]);return()=>{wf.delete(i);wk.postMessage([i,0])}}
-/* 중계 하나. 끊기면 스스로 다시 붙고, 붙을 때마다 받을 곳을 다시 신청한다 */
-export async function broker(url,topics,on){await mqttLib();const c=mqtt.connect(url,{connectTimeout:7000,reconnectPeriod:2500,keepalive:45,clean:true,resubscribe:false,queueQoSZero:false});
- c.on('connect',()=>c.subscribe(topics,e=>{if(!e){c.ready=true;on.up?.()}}));c.on('close',()=>{const w=c.ready;c.ready=false;if(w)on.down?.()});c.on('error',()=>{});c.on('message',(t,b)=>on.msg(t,String(b)));
- c.say=(t,s)=>{if(!c.ready)return false;try{c.publish(t,s);return true}catch{return false}};return c}
+/* 중계 하나. 끊기면 스스로 다시 붙고, 붙을 때마다 받을 곳을 다시 신청한다. 서버가 거절했거나 먹통이 돼서 오래 안 붙으면 연결을 통째로 새로 만든다 */
+export async function broker(url,topics,on){await mqttLib();let c=null,t0=0,wait=9000,end=false;const w={url,ready:false,get connected(){return!!c?.connected},say(t,s){if(!w.ready)return false;try{c.publish(t,s);return true}catch{return false}},end(){end=true;w.ready=false;stop();try{c.end(true)}catch{}},kick(){try{c.stream.destroy()}catch{}}};
+ const off=()=>{if(w.ready){w.ready=false;t0=now();if(!end)on.down?.()}},make=()=>{t0=now();const q=c=mqtt.connect(url,{connectTimeout:7000,reconnectPeriod:2500,keepalive:30,clean:true,resubscribe:false,queueQoSZero:false}),me=()=>q===c&&!end;
+  q.on('connect',()=>{const k=setTimeout(()=>{if(me()&&!w.ready)w.kick()},6000);q.subscribe(topics,e=>{clearTimeout(k);if(!e&&me()){w.ready=true;wait=9000;on.up?.()}})});q.on('close',()=>{if(me())off()});q.on('error',()=>{});q.on('message',(t,b)=>{if(me())on.msg(t,String(b))})};
+ make();const stop=every(1500,()=>{if(end||w.ready||now()-t0<wait||navigator.onLine===false)return;wait=Math.min(30000,wait*1.5);const o=c;make();try{o.end(true)}catch{}});return w}
 export class Net{
  constructor(){this.nd=ND;this.host=false;this.code='';this.links=new Map;this.up=null;this.id=rid();this.on={msg(){},leave(){},state(){},moved(){},dup(){}};this.ping=0;this.dead=false;this.mq=[];this.paths=[];this.pend=new Map;this.k=0;this.linked=false}
  get via(){return this.up?.via||''}
  /* ---------- 방장 ---------- */
  async open(fixed='',ep=0){this.host=true;this.ep=ep||Date.now();const want=fixed||params.get('code');this.code=want||String(1000+Math.random()*9000|0);
   for(let k=0;;k++){const r=await this.mkPeer(5000);if(r!=='taken'||want||k>7)break;this.code=String(1000+Math.random()*9000|0)}
-  const T=TOP+this.code,rel=BR.map(u=>new Promise(ok=>{broker(u,[T+'/h',T+'/e'],{up:()=>ok(1),msg:(t,b)=>t.endsWith('/e')?this.rival(b):this.mrx(u,b)}).then(c=>{c.url=u;if(this.dead)c.end(true);else this.mq.push(c)}).catch(()=>{})}));
+  const T=TOP+this.code,rel=BR.map(u=>new Promise(ok=>{broker(u,[T+'/h',T+'/e'],{up:()=>ok(1),msg:(t,b)=>t.endsWith('/e')?this.rival(b):this.mrx(u,b)}).then(c=>{if(this.dead)c.end(true);else this.mq.push(c)}).catch(()=>{})}));
   if(!this.peer?.open&&!await Promise.race([Promise.any(rel),new Promise(r=>setTimeout(()=>r(0),12000))])){this.close();throw new Error('인터넷 연결을 확인해 주세요. 직접 연결과 중계가 모두 막혀 있습니다.')}
   let n=0;this.stop=every(2000,()=>{const t=now();for(const l of [...this.links.values()])if(t-l.last>(l.via==='직접'?25000:16000))this.drop(l.id);
    if(!(++n%2)){const p=this.peer;if(!p||p.destroyed)this.mkPeer();else if(p.disconnected&&p.id)try{p.reconnect()}catch{}}if(!(n%3))for(const c of this.mq)c.say(T+'/e',JSON.stringify([this.ep,this.id]))});return this.code}
@@ -40,7 +41,7 @@ export class Net{
  direct(){const a={via:'직접',ok:false,gone:false,bad:0,send(){},close(){}};this.paths.push(a);this.dt=now();const end=()=>{if(a.gone)return;a.ok=false;a.gone=true;setTimeout(()=>a.close(),0);this.paths=this.paths.filter(x=>x!==a);if(this.up===a)this.lose()};
   peerLib().then(()=>{if(this.dead)return;const p=new Peer(PRE+'p-'+rid(),opts());a.close=()=>{try{p.destroy()}catch{}};p.on('error',()=>{if(!a.ok)end()});p.on('open',()=>{const c=p.connect(PRE+this.code,{serialization:'raw',reliable:true});c.on('open',()=>{a.send=s=>{if(!c.open)return false;c.send(s);return true};a.ok=true;this.pick()});c.on('data',d=>this.crx(a,d));c.on('close',end);c.on('error',end)});setTimeout(()=>{if(!a.ok)end()},12000)},end)}
  /* 중계 여러 곳을 한 길처럼 쓴다. 중요한 말은 두 곳으로 같이 보내서 한 곳이 놓치거나 꺼져도 이어진다. 위치만 한 곳으로 보낸다. 답이 없으면 다음 두 곳으로 돌아가며 써 본다 */
- relay(){let r=0;const L=[],a={via:'중계',ok:false,bad:0,turn(){r++},send:(s,one)=>{let n=0;const d=JSON.stringify({f:this.id,d:s});for(let i=0;i<L.length;i++)if(L[(i+r)%L.length].say(T+'/h',d)&&(++n>1||one))break;return n>0},close:()=>L.forEach(c=>c.end(true))},T=TOP+this.code;this.paths.push(a);const chk=()=>{const w=a.ok;a.ok=L.some(c=>c.ready);if(a.ok&&!w)this.pick();if(!a.ok&&w&&this.up===a)this.lose()};
+ relay(){let r=0;const L=[],a={via:'중계',ok:false,bad:0,turn(){r++},send:(s,one)=>{let n=0;const d=JSON.stringify({f:this.id,d:s});for(let i=0;i<L.length;i++)if(L[(i+r)%L.length].say(T+'/h',d)&&(++n>1||one))break;return n>0},close:()=>L.forEach(c=>c.end(true)),cut:()=>L.forEach(c=>c.kick())},T=TOP+this.code;this.paths.push(a);const chk=()=>{const w=a.ok;a.ok=L.some(c=>c.ready);if(a.ok&&!w)this.pick();if(!a.ok&&w&&this.up===a)this.lose()};
   for(const u of BR)broker(u,T+'/c/'+this.id,{up:()=>setTimeout(chk,0),down:chk,msg:(_,b)=>this.crx(a,b)}).then(c=>{if(this.dead)return c.end(true);L.push(c);chk()}).catch(()=>{})}
  pick(){if(this.dead||this.up)return;const n=now(),L=this.paths.filter(a=>a.ok&&n>a.bad);let a=L.find(a=>a.via==='직접');if(!a){if(this.first&&n-this.t0<4500&&this.paths.some(a=>a.via==='직접'))return;a=L[0]}if(!a)return;this.up=a;this.hi()}
  hi(){this.linked=false;this.ht=this.last=now();this.up.send(this.hello)}

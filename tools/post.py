@@ -1,6 +1,7 @@
-import numpy as np,json,sys,pyoidn
+import numpy as np,json,sys,os,pyoidn
+MAP=os.environ.get('MAP','obs');N_='light' if MAP=='obs' else MAP
 from PIL import Image
-L=np.nan_to_num(np.load('/tmp/lm.npy')).astype('f4');px=json.load(open('/tmp/lm.json'));S=L.shape[0]
+L=np.nan_to_num(np.load(f'/tmp/lm_{MAP}.npy')).astype('f4');px=json.load(open(f'/tmp/lm_{MAP}.json'));S=L.shape[0]
 from scipy.ndimage import distance_transform_edt
 for x,y,w,h in px: # 문과 창이 뚫린 자리는 빛 값이 없으니 가까운 값으로 메운다
     c=L[y+2:y+h-2,x+2:x+w-2];z=c.sum(-1)<=0
@@ -31,7 +32,6 @@ for x,y,w,h in px:
 O=pad(o,L);lum=O@np.array([.25,.6,.15],'f4')+1e-6
 A,M=260.,9.;n=np.log1p(A*lum)/np.log1p(A*M);C=O/lum[...,None];C=1+(C-1)*.85;R=np.clip(C*n[...,None]+np.array([.010,.011,.015]),0,1)
 s=np.where(R<.0031308,R*12.92,1.055*R**(1/2.4)-.055);s=s+np.random.default_rng(0).uniform(-.5,.5,s.shape[:2]+(1,))/255
-im=Image.fromarray((np.clip(s,0,1)*255+.5).astype('u1')[::-1]);im.save('../tex/light.webp',quality=90,method=6)
-if S>2048:im.resize((2048,2048),Image.LANCZOS).save('../tex/light_s.webp',quality=88,method=6)
+im=Image.fromarray((np.clip(s,0,1)*255+.5).astype('u1')[::-1]);im.save(f'../tex/{N_}.webp',quality=90,method=6)
+if S>2048:im.resize((2048,2048),Image.LANCZOS).save(f'../tex/{N_}_s.webp',quality=88,method=6)
 
-d=json.load(open('../data/world.json'));d['big']=1;json.dump(d,open('../data/world.json','w'),ensure_ascii=False,separators=(',',':'))

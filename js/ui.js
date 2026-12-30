@@ -1,10 +1,10 @@
 // 읽기 창, 수첩, 보고서, 지도, 결과 화면
-import {DOC,PEOPLE,REP,PART,TOTAL,TRUTH,SCI,EPI,isOpen,GIST,DED,judge,asks} from './content.js?v=9';
-import {st,send} from './state.js?v=9';
-import {draw,replay} from './views.js?v=9';
-import {play} from './audio.js?v=9';
+import {DOC,PEOPLE,REP,PART,TOTAL,TRUTH,SCI,EPI,isOpen,GIST,DED,judge,asks} from './content.js?v=10';
+import {st,send} from './state.js?v=10';
+import {draw,replay} from './views.js?v=10';
+import {play} from './audio.js?v=10';
 const TOUCH={watch:'case',toolbox:'case',trail:'photo',trail86:'photo',group:'photo',cert:'photo',coat:'cloth',receipt:'cloth',glove:'leather',niche:'leather',wire:'plastic',recorder:'plastic',camera:'plastic',protractor:'plastic',interphone:'plastic',kitphone:'plastic',thermo:'plastic',cutwire:'ebox',keybox:'ebox',safe:'safe',weight:'metal',filmcan:'metal',platecab:'glass',blink:'glass',vanity:'plastic',key_dark:'plastic',diary:'bookO',father_note:'bookO',logbook:'bookO',boiler_log:'bookO',keylog:'bookO',calendar:'page',board:'',poster:'',plaque:'',dialplate:'',dial:'',domeaz:'',tripod:'',ladder:'cloth',blood:'cloth'};
-import {colorOf} from './people.js?v=9';
+import {colorOf} from './people.js?v=10';
 export const $=i=>document.getElementById(i);
 export const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export const clock=s=>`${s/60|0}분 ${String((s|0)%60).padStart(2,'0')}초`;
