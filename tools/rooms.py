@@ -293,7 +293,7 @@ with at(0,3.2,0,chunk='moon'):
     with at(.7,0,.2):bed(1.05,2.05,OAK,c(.72,.52,.48),pil='pilmoon',put=('mother_letter','letter'))
     with at(3.4,0,.2):desk(1.3,.62,OAK,id='moo',put={0:('father_note','openbook'),5:('key_dark','key')})
     with at(3.4,0,1.55,180):chair(OAK,c(.7,.5,.5))
-    flat('form2',3.35,.756,.55,.2,3)
+    flat('form2',3.35,.756,.55,.2,3);item('transcript',3.35,.77,.55,.17)
     with at(3.9,.75,.4):lamp()
     with at(6.86,0,2.2,270):drawers(1,.85,.42,3,OAK,id='mdr')
     with at(6.6,.85,1.9):stack(3)
@@ -305,6 +305,7 @@ with at(0,3.2,0,chunk='dark'):
         box(x-.21,.88,.29,x+.21,.892,.67,'plain',tuple(v*.6 for v in t),skip='b');[box(*q_,'plain',t,skip='b') for q_ in((x-.22,.88,.28,x+.22,.945,.292),(x-.22,.88,.668,x+.22,.945,.68),(x-.22,.88,.292,x-.208,.945,.668),(x+.208,.88,.292,x+.22,.945,.668))]
     with at(18.1,.88,.45): # 확대기
         box(-.2,0,-.2,.2,.03,.22,'wood',OAK);rod((0,.03,-.14),(0,.75,-.14),.02,'metal',IRON);box(-.08,.5,-.12,.08,.72,.1,'metal',BLK);rod((0,.5,0),(0,.38,0),.05,'metal',BLK,r2=.03,n=12)
+    flat('memo',17.68,.885,.5,.13,-6);item('calc',17.68,.9,.5,.14);rod((17.77,.889,.43),(17.80,.889,.57),.0045,'wood',c(.8,.2,.15),n=6)
     with at(15.1,0,2.4,90):rack(w=1.4,h=1.9,n=4)
     for i in range(7):
         with at(15.28,.72,1.85+i*.14):cyl(.045,0,.16,'plain',[c(.42,.25,.12),c(.75,.72,.62),c(.2,.24,.26)][i%3],10)
@@ -332,7 +333,7 @@ with at(0,3.2,0,chunk='kang'):
     with at(23.1,0,.2):bed(1.1,2.05,DK,c(.26,.30,.36),pil='pilkan')
     with at(20.4,0,.2):desk(1.4,.65,DK,id='kan',put={1:('unsent','letter')})
     with at(20.4,0,1.5,180):chair(DK)
-    flat('envelope',20.7,.755,.55,.24,-10);item('appoint',20.7,.77,.55,.16);flat('memo',19.9,.755,.55,.13,-6);item('calc',19.9,.77,.55,.13);rod((19.98,.758,.48),(20.01,.758,.62),.0045,'wood',c(.8,.2,.15),n=6)
+    flat('envelope',20.7,.755,.55,.24,-10);item('appoint',20.7,.77,.55,.16)
     with at(20.95,.75,.35):lamp(c(.3,.34,.42))
     with at(23.86,0,3.2,270):shelf(1.4,2.1,.3,5)
     with at(19.0,0,2.9,90):wardrobe(1.1,2)
@@ -444,6 +445,11 @@ with at(chunk='dome'):
     with at(*p,180+212):table(1.1,.55,.76,DK)
     p2=pol(RI-.42,a,.775);flat('openbook',*p2,.4,180+212);item('logbook',*p2,.26);p3=pol(RI-.40,a-.1,.76)
     with at(*p3):lamp(c(.7,.16,.12))
+    with at(*pol(RI-.38,a+.085,.76),180+212-8): # 카세트 녹음기
+        box(-.13,0,-.045,.13,.075,.045,'plain',c(.16,.16,.17),skip='b');box(-.115,.075,-.03,.02,.079,.035,'plain',c(.30,.31,.33),skip='b');rod((.07,.04,.045),(.07,.04,.05),.03,'plain',c(.09,.09,.10),n=16)
+        for x_ in(-.10,-.07,-.04,-.01):box(x_-.011,.018,.045,x_+.011,.034,.053,'plain',c(.62,.60,.56),skip='n')
+        tube([(-.125,.07,-.03),(-.125,.105,-.03),(.125,.105,-.03),(.125,.07,-.03)],.006,'plain',c(.12,.12,.12),6)
+    item('recorder',*pol(RI-.42,a+.085,.82),.17)
     p=pol(RI-.12,math.radians(140),0)
     with at(*p,180+140):rack(w=1.2,h=1.6,n=4)
     for i in range(3):
@@ -471,7 +477,7 @@ with at(chunk='prep'): # 돔과 준비실 사이 짧은 통로
     n0=len(P);u0,u1=16.555,17.13;za,zb=-21.6,-20.4
     quad((u0,2.15,za),(u1,2.15,za),(u1,2.15,zb),(u0,2.15,zb),'plaster');quad((u0,0,za),(u1,0,za),(u1,2.15,za),(u0,2.15,za),'plaster');quad((u1,0,zb),(u0,0,zb),(u0,2.15,zb),(u1,2.15,zb),'plaster');quad((u0,.004,zb),(u1,.004,zb),(u1,.004,za),(u0,.004,za),'concrete',c(.62,.6,.58));FLOOR.append([16,-21.6,17.2,-20.4,0])
     for p in P[n0:]:p['st']=1
-    with at(17.14,0,-23.8,90):desk(1.5,.7,OAK,id='pre',put={2:('bell','form2')})
+    with at(17.14,0,-23.8,90):desk(1.5,.7,OAK,id='pre',put={2:('bell','form2'),4:('tapelist','form1')})
     # 건판 비교기
     with at(17.5,.75,-23.8,90):
         box(-.4,0,-.2,.4,.06,.22,'metal',c(.26,.32,.30));
@@ -537,7 +543,8 @@ with at(chunk='tunnel'):
         for q_ in range(4):tube([(.085*(1+.12*math.sin(q_*2+a*3))*math.cos(a),.008+.007*q_+.006*math.sin(a*2+q_),.085*(1+.1*math.cos(q_))*math.sin(a)) for a in np.linspace(.2*q_,6.28+.2*q_,19)],.0034,'plain',c(.12,.12,.13),5)
         tube([(.08,.02,0),(.02,.05,.10),(-.06,.02,.17),(-.12,.01,.20)],.0034,'plain',c(.12,.12,.13),5)
         rod((-.12,.01,.20),(-.15,.012,.215),.005,'metal',c(.75,.45,.28),n=6);box(-.20,.004,.2145,-.145,.0065,.2195,'metal',c(.95,.55,.30));box(-.182,.0066,.203,-.160,.0085,.231,'plain',c(.05,.05,.05))
-    item('wire',X1-.18,TB+.05,-15.3,.3)
+    with at(X1-.36,TB,-15.18,24):box(-.05,.001,-.032,.05,.013,.032,'plain',c(.13,.13,.14),skip='b');box(-.04,.013,-.026,.04,.0135,.004,'plain',c(.86,.83,.72),skip='b')
+    item('wire',X1-.22,TB+.05,-15.27,.33)
 door('gate','x',-16.9,20.23,21.67,TB,.1,tint=c(.40,.44,.46),steel=1,h=2.0,chunk='tunnel')
 with at(chunk='tunnel'):box(X0,TB+2.0,-16.95,X1,-.6,-16.85,'concrete',c(.7,.7,.68),skip='we');box(X0,TB,-16.95,20.24,TB+2.0,-16.85,'concrete',c(.7,.7,.68),skip='w');box(21.66,TB,-16.95,X1,TB+2.0,-16.85,'concrete',c(.7,.7,.68),skip='e')
 with at(chunk='out'): # 덮개 바깥

@@ -1,6 +1,6 @@
 // 모둠 하나의 수사 상태. 방장과 참가자가 같은 규칙으로 고친다
 import {DOC,DOORN,BOX,REP,LOCK,grade,hintFor} from './content.js';
-export const fresh=()=>({found:{},keys:{},open:{front:0},shelf:0,rub:{},box:{},memo:[],cell:{},rep:{},ok:{},tries:0,last:null,res:null,hints:0,hint:'',ht:0,log:[],t:0,n:0});
+export const fresh=()=>({found:{},keys:{},open:{front:0},shelf:0,rub:{},box:{},memo:[],cell:{},rep:{},ok:{},lock:[0,0,0,0],tries:0,last:null,res:null,hints:0,hint:'',ht:0,log:[],t:0,n:0});
 export const st={S:fresh(),me:null,mates:new Map,host:null,on:false,group:0};
 export let send=()=>{};export const setSend=f=>send=f;
 const CODE={keybox:'1983',safe:'1114'};
@@ -17,9 +17,9 @@ export function apply(S,o,who,live=[]){const [k,a,b,c]=o,nm=who?.[1]||'',say=(t,
  case'memo':{const t=String(a||'').replace(/\s+/g,' ').trim().slice(0,80);if(!t||S.memo.length>=40)return false;S.memo.push([nm,t]);return true}
  case'memox':if(!S.memo[a]||S.memo[a][1]!==b)return false;S.memo.splice(a,1);return true;
  case'cell':{const q=a+':'+b;if(c)S.cell[q]=c;else delete S.cell[q];return true}
- case'rep':if(!REP.some(q=>q.id===a))return false;S.rep[a]=b;S.ok={};return true;
+ case'rep':{const q=REP.find(q=>q.id===a);if(!q||S.lock[q.g])return false}S.rep[a]=b;S.ok={};return true;
  case'ok':if(a)S.ok[who[0]]=1;else delete S.ok[who[0]];return true;
- case'submit':{if(S.tries>=3||!live.every(i=>S.ok[i]))return false;const g=grade(S.rep);S.tries++;S.ok={};S.last=g.n;say('g',g.n);if(g.n===12||S.tries>=3)S.res={n:g.n,by:g.by,solved:g.solved,t:S.t|0};return true}
+ case'submit':{if(S.tries>=5||!live.every(i=>S.ok[i]))return false;const g=grade(S.rep);S.tries++;S.ok={};S.last=g.n;g.part.forEach((v,i)=>{if(v)S.lock[i]=1});say('g',g.n);if(g.n===12||S.tries>=5)S.res={n:g.n,by:g.by,solved:g.solved,t:S.t|0};return true}
  case'hint':{if(S.t-S.ht<120&&S.ht&&!b)return false;S.hint=hintFor(S);S.ht=S.t|0;S.hints++;say('h');return true}
  case'end':S.res={n:grade(S.rep).n,by:grade(S.rep).by,solved:grade(S.rep).solved,t:S.t|0,cut:1};return true}
  return false}
