@@ -1,5 +1,5 @@
 // 소리. 녹음은 snd/ 에 있고 tools/sound.py 가 만든다. 여기서는 자리와 거리, 벽, 방의 울림만 더한다
-const V='?v=5',num=(k,d)=>{try{const v=localStorage.getItem(k);return v===null||isNaN(v)?d:+v}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const V='?v=6',num=(k,d)=>{try{const v=localStorage.getItem(k);return v===null||isNaN(v)?d:+v}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 export let vol=num('hb-vol',.8),mus=num('hb-mus',.7);
 let C=null,master,sfx,bedB,musB,raw=null,low=false,room='',cur=null,want='',titleOn=false;
 const bank={},last={},beds={},conv={},L={x:0,y:0,z:0};let walls=()=>false;export const heard=[];
@@ -25,11 +25,11 @@ function reverb(k){if(conv[k])return conv[k];const [t,f]=RV[k],T=low?Math.min(t,
  const v=C.createConvolver();v.buffer=b;v.connect(sfx);return conv[k]=v}
 /* p: 소리가 난 곳. 없으면 내 몸에서 난 소리 */
 export function play(n,o={}){if(!C||C.state!=='running'||!vol)return null;const B=bank[n]?.filter(Boolean);if(!B?.length)return null;heard.push(n);if(heard.length>400)heard.shift();
- let i=o.i??Math.random()*B.length|0;if(o.i==null&&B.length>1&&i===last[n])i=(i+1)%B.length;last[n]=i;const {a,o:off,d}=B[Math.min(i,B.length-1)],t=C.currentTime+(o.at||0),s=C.createBufferSource(),g=C.createGain();s.buffer=a;s.playbackRate.value=(o.rate||1)*(1+(Math.random()*2-1)*(o.vary??.03));g.gain.value=o.g??1;s.connect(g);let e=g,far=0;
+ let i=o.i??Math.random()*B.length|0;if(o.i==null&&B.length>1&&i===last[n])i=(i+1)%B.length;last[n]=i;const {a,o:off,d}=B[Math.min(i,B.length-1)],t=C.currentTime+(o.at||0),s=C.createBufferSource(),g=C.createGain();s.buffer=a;s.playbackRate.value=(o.rate||1)*(1+(Math.random()*2-1)*(o.vary??.03));g.gain.value=o.g??1;s.connect(g);let e=g,far=0,dry=null,att=1;
  if(o.p){const [x,y,z]=o.p,D=Math.hypot(x-L.x,(y-L.y)*1.4,z-L.z);if(D>26)return null;far=Math.min(1,D/9);const wall=o.clear?0:Math.abs(y-L.y)>2.1||walls(o.p);if(wall||far>.35){const f=C.createBiquadFilter();f.type='lowpass';f.Q.value=.3;f.frequency.value=wall?850:14000-9000*far;e.connect(f);e=f;if(wall)g.gain.value*=.5}
-  const q=C.createPanner();q.panningModel='equalpower';q.distanceModel='inverse';q.refDistance=o.ref||1.6;q.rolloffFactor=1.15;q.maxDistance=60;if(q.positionX){q.positionX.value=x;q.positionY.value=y;q.positionZ.value=z}else q.setPosition(x,y,z);e.connect(q);e=q}
+  const ref=o.ref||1.6;att=ref/(ref+1.15*(Math.max(D,ref)-ref));dry=e;const q=C.createPanner();/* 머리를 돌아 반대쪽 귀에도 닿게 */q.panningModel=low?'equalpower':'HRTF';q.distanceModel='inverse';q.refDistance=ref;q.rolloffFactor=1.15;q.maxDistance=60;if(q.positionX){q.positionX.value=x;q.positionY.value=y;q.positionZ.value=z}else q.setPosition(x,y,z);if(low){const c=C.createGain();c.gain.value=att*.22;e.connect(c).connect(sfx)}e.connect(q);e=q}
  else if(o.pan&&C.createStereoPanner){const q=C.createStereoPanner();q.pan.value=o.pan;e.connect(q);e=q}
- e.connect(sfx);const r=o.dry?'':revOf(room);if(r){const w=C.createGain();w.gain.value=RV[r][2]*(1+far*1.4)*(o.wet??1)*3;e.connect(w).connect(reverb(r))}
+ e.connect(sfx);const r=o.dry?'':revOf(room);if(r){const w=C.createGain();w.gain.value=RV[r][2]*Math.sqrt(att)*(o.wet??1)*3;(dry||e).connect(w).connect(reverb(r))}
  s.start(t,off,d+.03);return{g,s,d}}
 export function step(k,run,p,g=1){const n=(bank[k]?k:'con')+(run?'R':'');lr=-lr;if(p)return play(n,{p,g,vary:.05,ref:1.3});play(n,{g:g*(.84+Math.random()*.3),pan:lr*.09,vary:.05});if(k==='wood'&&Math.random()<.075)play('creak',{at:.05,g:.8,pan:-lr*.15,vary:.1});if(run&&Math.random()<.4)play('cloth',{at:.12,g:.7,vary:.08})}
 let lr=1;
