@@ -1,9 +1,9 @@
 // 읽기 창, 수첩, 보고서, 지도, 결과 화면
-import {DOC,PEOPLE,REP,PART,TOTAL,TRUTH,SCI,EPI,isOpen,GIST,DED,judge,asks,CFG,ALIAS,stage} from './content.js?v=12';
-import {st,send} from './state.js?v=12';
-import {draw,replay} from './views.js?v=12';
-import {play} from './audio.js?v=12';
-import {colorOf} from './people.js?v=12';
+import {DOC,PEOPLE,REP,PART,TOTAL,TRUTH,SCI,EPI,isOpen,GIST,DED,judge,asks,CFG,ALIAS,stage} from './content.js?v=13';
+import {st,send} from './state.js?v=13';
+import {draw,replay} from './views.js?v=13';
+import {play} from './audio.js?v=13';
+import {colorOf} from './people.js?v=13';
 export const $=i=>document.getElementById(i);
 export const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export const clock=s=>`${s/60|0}분 ${String((s|0)%60).padStart(2,'0')}초`;

@@ -1,6 +1,6 @@
-import {T,QA} from './casekit.js?v=12';
-import {asks} from './content.js?v=12';
-import {svg,pic,figs} from './views.js?v=12';
+import {T,QA} from './casekit.js?v=13';
+import {asks} from './content.js?v=13';
+import {svg,pic,figs} from './views.js?v=13';
 // 2단계 막이 내린 극장
 export const PEOPLE=[['act','차강우','배우, 32세'],['actr','한소영','배우, 29세'],['light','구본철','조명 담당, 40세'],['wife','윤정애','대표의 처, 54세'],['young','임동수','막내 단원, 22세']];
 export const DOC={

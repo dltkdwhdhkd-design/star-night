@@ -1,12 +1,12 @@
 import * as T from 'three';
-import {load,scene,cam,D,nodes,flash,cull,setTier,tier,map as mapName,setDays} from './world.js?v=12';
-import {st,setSend,send,apply,fresh,sig} from './state.js?v=12';
-import {DOC,DOORN,BOX,LOCK,TOTAL,REP,PART,isOpen,DED,asks,goal,CFG,ALIAS,PEOPLE,STAGES,stage,use} from './content.js?v=12';
-import {$,ui,openDoc,openPair,openCode,openBook,openMap,openEnd,close,toast,badge,refresh,map,esc,release} from './ui.js?v=12';
-import {Mate,colorOf} from './people.js?v=12';
-import {Net} from './net.js?v=12';
-import {Host,store,MAXP} from './host.js?v=12';
-import * as A from './audio.js?v=12';
+import {load,scene,cam,D,nodes,flash,cull,setTier,tier,map as mapName,setDays} from './world.js?v=13';
+import {st,setSend,send,apply,fresh,sig} from './state.js?v=13';
+import {DOC,DOORN,BOX,LOCK,TOTAL,REP,PART,isOpen,DED,asks,goal,CFG,ALIAS,PEOPLE,STAGES,stage,use} from './content.js?v=13';
+import {$,ui,openDoc,openPair,openCode,openBook,openMap,openEnd,close,toast,badge,refresh,map,esc,release} from './ui.js?v=13';
+import {Mate,colorOf} from './people.js?v=13';
+import {Net} from './net.js?v=13';
+import {Host,store,MAXP} from './host.js?v=13';
+import * as A from './audio.js?v=13';
 const Q=new URLSearchParams(location.search),touch=matchMedia('(pointer:coarse)').matches&&!Q.has('mouse')||Q.has('touch'),TEST=Q.has('test');
 const cfg=Object.assign({q:'auto',s:1,b:1.0,inv:0,mark:1},store.get('hb-cfg'));const saveCfg=()=>store.set('hb-cfg',cfg);
 /* 화질: auto는 처음엔 가운데로 두고, 돌아가는 모습을 보며 올리거나 내린다 */
@@ -167,7 +167,7 @@ let gl=0;cv.addEventListener('webglcontextlost',e=>{e.preventDefault();$('gl').h
 const mute=()=>{$('mute').textContent=A.vol?'소리 끄기':'소리 켜기'};$('mute').onclick=()=>{A.setVol(A.vol?0:.8);mute()};mute();
 $('how').innerHTML=(touch?[['화면 왼쪽','밀면 걷기, 끝까지 밀면 달리기'],['화면 오른쪽','끌면 둘러보기'],['가운데 단추','살펴보기, 문 열기'],['빛나는 점','누르면 살펴보기'],['위쪽 단추','수첩, 추리, 지도, 무전, 손전등']]:[['W A S D','걷기 (Shift 달리기)'],['마우스','둘러보기'],['E 또는 클릭','살펴보기, 문 열기'],['Tab 또는 N','수첩'],['R','추리'],['M','지도'],['F','손전등'],['Esc','창 닫기, 마우스 풀기']]).map(([a,b])=>`<b>${a}</b><span>${b}</span>`).join('');
 $('name').value=store.get('hb-name')||'';if(Q.get('r'))$('code').value=Q.get('r').slice(0,4);
-import {teacher} from './teacher.js?v=12';teacher.bind({get host(){return host},setStage,me,cam,flash,fill,doors,scene,roomAt,colorOf,size:()=>[W,H],blocked,setMode:m=>mode=m,Mate,touch});
+import {teacher} from './teacher.js?v=13';teacher.bind({get host(){return host},setStage,me,cam,flash,fill,doors,scene,roomAt,colorOf,size:()=>[W,H],blocked,setMode:m=>mode=m,Mate,touch});
 /* 처음 화면에서는 사건만 고른다. 현장은 고른 뒤에 받아서 빨리 열리고 덜 무겁다 */
 let pickS=(()=>{const q=Q.get('stage');if(STAGES.some(s=>s.id===q&&(!s.soon||TEST)))return q;try{return sessionStorage.getItem('hb-stage')||''}catch{return''}})();if(!STAGES.some(s=>s.id===pickS&&(!s.soon||TEST)))pickS=STAGES[0].id;
 const done=store.get('hb-done')||{};

@@ -1,5 +1,5 @@
 // 모둠 하나의 수사 상태. 방장과 참가자가 같은 규칙으로 고친다
-import {DOC,DOORN,BOX,REP,LOCK,grade,hintFor,DED,judge,CFG,PART} from './content.js?v=12';
+import {DOC,DOORN,BOX,REP,LOCK,grade,hintFor,DED,judge,CFG,PART} from './content.js?v=13';
 export const fresh=()=>({found:{},keys:{},open:{front:0},shelf:0,rub:{},box:{},memo:[],cell:{},rep:{},ded:{},ok:{},lock:(PART||[]).map(()=>0),tries:0,last:null,res:null,hints:0,hint:'',ht:0,log:[],t:0,n:0});
 export const st={S:fresh(),me:null,mates:new Map,host:null,on:false,group:0};
 export let send=()=>{};export const setSend=f=>send=f;

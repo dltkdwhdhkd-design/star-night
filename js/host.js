@@ -1,6 +1,6 @@
 // 방을 연 기기가 맡는 일: 모둠마다 수사 상태를 갖고, 들어온 요청을 확인해 모두에게 알린다
-import {Net,every} from './net.js?v=12';
-import {fresh,apply,sig} from './state.js?v=12';
+import {Net,every} from './net.js?v=13';
+import {fresh,apply,sig} from './state.js?v=13';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 export {store};
 export const MAXG=10,MAXP=6;

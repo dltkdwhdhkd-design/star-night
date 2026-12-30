@@ -1,6 +1,6 @@
-import {T,QA} from './casekit.js?v=12';
-import {asks} from './content.js?v=12';
-import {svg,pic,figs} from './views.js?v=12';
+import {T,QA} from './casekit.js?v=13';
+import {asks} from './content.js?v=13';
+import {svg,pic,figs} from './views.js?v=13';
 // 1단계 눈에 갇힌 산장. 항목 쓰는 법은 case_obs.js 맨 위와 같다
 export const PEOPLE=[['son','백승우','아들, 34세'],['cook','오순례','주방 일, 52세'],['club','노경태','산악회 총무, 45세'],['doc','서윤지','대학원생, 26세'],['hunt','최달수','관리인, 55세']];
 export const DOC={

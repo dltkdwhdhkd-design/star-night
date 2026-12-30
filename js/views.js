@@ -1,6 +1,6 @@
 // 읽을거리에 딸린 그림. draw(이름, 자리, 상태) 하나로 그린다
-import {st,send} from './state.js?v=12';
-import {VIEWS,replay as RP} from './content.js?v=12';
+import {st,send} from './state.js?v=13';
+import {VIEWS,replay as RP} from './content.js?v=13';
 const R=s=>()=>(s=(s*1103515245+12345)&0x7fffffff)/0x7fffffff,H=Math.PI/180;
 export const svg=(w,h,b,c='')=>`<svg viewBox="0 0 ${w} ${h}" class="${c}" role="img">${b}</svg>`;
 const hand='font-family="Nanum Pen Script,cursive"',pen='#24407a';
