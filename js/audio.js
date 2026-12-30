@@ -11,5 +11,6 @@ const S={step(k='wood',g=1,p=0){const t=C.currentTime,r=.85+Math.random()*.3;if(
  locked(){const t=C.currentTime;for(const d of[0,.11,.2])burst(t+d,.05,1300,3,.12)},unlock(){const t=C.currentTime;burst(t,.04,2600,5,.14);burst(t+.13,.05,1500,4,.2)},
  paper(){const t=C.currentTime;burst(t,.20,3600,.6,.05,'bandpass',0,1900);burst(t+.10,.12,5200,.7,.03)},find(){const t=C.currentTime;tone(t,.9,392,.05);tone(t+.12,1.1,587,.045)},
  note(){tone(C.currentTime,.35,520,.035)},scrape(){const t=C.currentTime;burst(t,.28,420,2.4,.16,'bandpass',0,300);tone(t,.25,92,.03,'sawtooth',80)},thud(){const t=C.currentTime;burst(t,.4,110,1,.5,'lowpass')},pencil(){const t=C.currentTime;for(let i=0;i<9;i++)burst(t+i*.11,.09,4200,1.2,.05)},
+ drawer(soft){const t=C.currentTime;if(soft)return burst(t,.2,700,.6,.05);burst(t,.24,330,1.6,.13,'bandpass',0,520);burst(t+.2,.07,170,1,.2,'lowpass')},
  light(){burst(C.currentTime,.025,2400,3,.12)},radio(){const t=C.currentTime;burst(t,.35,1900,.8,.05);tone(t+.3,.09,880,.04,'square')},bad(){const t=C.currentTime;tone(t,.5,196,.07,'triangle',147)},end(){const t=C.currentTime;[196,247,294,392].forEach((f,i)=>tone(t+i*.28,2.6,f,.06))}};
 export function play(n,...a){if(C&&C.state==='running'&&vol>0)try{S[n](...a)}catch{}}

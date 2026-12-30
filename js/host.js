@@ -7,9 +7,9 @@ export const MAXG=10,MAXP=6;
 const clean=t=>String(t||'').replace(/[<>&"]/g,'').replace(/\s+/g,' ').trim().slice(0,8)||'이름 없음';
 export class Host{
  constructor(kind){this.kind=kind;this.cls=kind==='class';this.on=!this.cls;this.hold=false;this.N=this.cls?6:1;this.P=new Map;this.G=Array.from({length:MAXG+1},()=>({S:fresh(),seq:0,lf:0}));this.ids=0;this.code='';this.net=null;this.local=null;this.view=()=>{};this.open=false;this.dirty=false;this.last=performance.now();this.tick=setInterval(()=>this.step(),500);addEventListener('pagehide',()=>this.save())}
- static saved(kind){const s=store.get('hb-host-'+kind);return s&&Date.now()-s.ts<12096e5&&s.G?.some(g=>g.t>20||Object.keys(g.found).length)?s:null}
+ static saved(kind){const s=store.get('hb-host2-'+kind);return s&&Date.now()-s.ts<12096e5&&s.G?.some(g=>g.t>20||Object.keys(g.found).length)?s:null}
  load(s){this.on=s.on;this.N=s.N;this.ids=s.ids;this.code=s.code;s.G.forEach((g,i)=>this.G[i].S=Object.assign(fresh(),g));for(const p of s.P)this.P.set(p.sid,{...p,on:false,link:null,pos:null})}
- save(){if(!this.on&&!this.P.size)return;store.set('hb-host-'+this.kind,{ts:Date.now(),code:this.code,on:this.on,N:this.N,ids:this.ids,G:this.G.map(g=>g.S),P:[...this.P.values()].map(p=>({sid:p.sid,id:p.id,n:p.n,g:p.g}))});this.dirty=false}
+ save(){if(!this.on&&!this.P.size)return;store.set('hb-host2-'+this.kind,{ts:Date.now(),code:this.code,on:this.on,N:this.N,ids:this.ids,G:this.G.map(g=>g.S),P:[...this.P.values()].map(p=>({sid:p.sid,id:p.id,n:p.n,g:p.g}))});this.dirty=false}
  async start(){if(this.kind==='solo')return'';let err;const old=this.code;for(let i=0;i<9;i++){const n=this.net=new Net;n.on={msg:(l,m)=>this.msg(l,m),leave:l=>this.leave(l),join(){},lost(){},note(){}};try{await n.open(0,old&&i<7?old:String(1000+Math.random()*9000|0));this.code=n.code;this.open=true;return n.code}catch(e){err=e;n.dead=true;n.peer?.destroy();if(!e.taken)throw e;if(old&&i<7)await new Promise(r=>setTimeout(r,2500))}}throw err}
  step(){const n=performance.now(),dt=Math.min(65,(n-this.last)/1000);this.last=n;if(this.on&&!this.hold)for(let g=1;g<=this.N;g++)if(this.live(g).length&&!this.G[g].S.res)this.G[g].S.t+=dt;if(this.dirty&&n-(this.sv||0)>2500){this.sv=n;this.save()}for(let g=1;g<=this.N;g++)this.flush(g)}
  list(g){return[...this.P.values()].filter(p=>p.g===g)}
@@ -30,7 +30,7 @@ export class Host{
  begin(){this.on=true;this.push();for(const p of this.P.values())this.full(p)}
  setHold(v){this.hold=v;this.push()}
  end(){for(let g=1;g<=this.N;g++)if(this.live(g).length&&!this.G[g].S.res)this.op(g,['end'],null)}
- reset(){this.on=false;this.hold=false;this.G.forEach(g=>{g.S=fresh();g.seq=0});for(const p of [...this.P.values()])if(!p.on)this.P.delete(p.sid);store.del('hb-host-'+this.kind);for(const p of this.P.values())this.tell(p,['home']);this.push()}
+ reset(){this.on=false;this.hold=false;this.G.forEach(g=>{g.S=fresh();g.seq=0});for(const p of [...this.P.values()])if(!p.on)this.P.delete(p.sid);store.del('hb-host2-'+this.kind);for(const p of this.P.values())this.tell(p,['home']);this.push()}
  kick(p){this.tell(p,['kick']);this.P.delete(p.sid);if(p.link)p.link.pid=null;this.push()}
  close(){clearInterval(this.tick);this.save();this.net?.close()}
 }

@@ -22,11 +22,12 @@ while hi-lo>.4:
     else:hi=m
 pos=pack(lo);print('patches',len(P),'texel/m',round(lo,1))
 for p,(x,y,w,h) in zip(bake,pos):
-    u=np.linspace(x+2.5-.0,x+w-2.5,p['G'].shape[1])/SZ;v=np.linspace(y+2.5,y+h-2.5,p['G'].shape[0])/SZ;p['L']=np.stack(np.meshgrid(u,v),-1);p['px']=(x,y,w,h)
+    fu=np.linspace(0,1,p['G'].shape[1]) if p.get('su') is None else np.array(p['su']);fv=np.linspace(0,1,p['G'].shape[0]) if p.get('sv') is None else np.array(p['sv']);u=(x+2.5+fu*(w-5))/SZ;v=(y+2.5+fv*(h-5))/SZ;p['L']=np.stack(np.meshgrid(u,v),-1);p['px']=(x,y,w,h)
 def mesh(ps):
     V,N,U,L,T,F=[],[],[],[],[],[];b=0
     for p in ps:
         G=p['G'];a,c_=G.shape[:2];idx=np.arange(a*c_).reshape(a,c_);q=np.stack([idx[:-1,:-1],idx[:-1,1:],idx[1:,1:],idx[1:,:-1]],-1).reshape(-1,4)
+        if p.get('drop') is not None:q=q[~p['drop'].ravel()]
         n=p['N']
         if n is None:
             if a==2 and c_==2:
@@ -40,7 +41,7 @@ def mesh(ps):
     V,N,U,L,T,F=map(np.concatenate,(V,N,U,L,T,F));e=np.linalg.norm(np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]),axis=1)>1e-9;return V,N,U,L,T,F[e]
 grp={}
 for p in P:grp.setdefault((p['c'],p['n'] or '',p['m']),[]).append(p)
-piv={'door:'+d['id']:d['p'] for d in DOOR};piv['shelf']=[20.95,0,.42]
+piv={'door:'+d['id']:d['p'] for d in DOOR};piv['shelf']=[20.95,0,.42];piv.update({'c:'+q['id']:q['o'] for q in CONT})
 if MODE=='geo' or MODE=='all':
     out=bytearray();meta=[];tri=0
     for (ch,nd,m),ps in grp.items():
@@ -52,7 +53,7 @@ if MODE=='geo' or MODE=='all':
         while len(out)%4:out+=b'\0'
         meta.append(dict(c=ch,n=nd,m=m,o=o,v=n,i=len(F)*3,w=int(n>65535)))
     open('../data/world.bin','wb').write(out)
-    json.dump(dict(mesh=meta,col=COL,floor=FLOOR,ramp=RAMP,item=ITEM,door=DOOR,room=ROOM,piv=piv,eye=[float(v) for v in EYE]),open('../data/world.json','w'),ensure_ascii=False,separators=(',',':'));print('tris',tri,'bytes',len(out),'meshes',len(meta),'items',len(ITEM))
+    json.dump(dict(mesh=meta,col=COL,floor=FLOOR,ramp=RAMP,item=ITEM,door=DOOR,room=ROOM,piv=piv,box=CONT,eye=[float(v) for v in EYE]),open('../data/world.json','w'),ensure_ascii=False,separators=(',',':'));print('tris',tri,'bytes',len(out),'meshes',len(meta),'items',len(ITEM))
 if MODE in('bake','all'):
     import bpy
     SPP=int(sys.argv[3]) if len(sys.argv)>3 else 64;t0=time.time()

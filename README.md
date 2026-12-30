@@ -18,6 +18,7 @@
 ## 규칙
 - 누가 찾든 증거와 열쇠는 모둠 모두의 것이다. 수첩에서 다시 읽는다.
 - 알리바이 표, 메모, 보고서는 함께 쓴다. 보고서는 접속한 모두가 동의해야 나가고, 기회는 세 번이다. 낼 때마다 열두 칸 가운데 몇 칸이 맞았는지만 나온다.
+- 서랍은 열리고 베개는 치울 수 있다. 열쇠와 문서 일부는 그 안에 있고 빈 서랍도 많다. 한 사람이 열면 모둠 모두에게 열려 보인다.
 - 무거운 선반은 여럿이 함께 밀수록 빨리 움직인다.
 - 무전은 다음에 볼 곳을 하나 알려 준다. 2분에 한 번이고, 쓴 횟수가 결과에 남는다.
 
@@ -28,6 +29,6 @@
 - 글, 정답, 실마리: `js/content.js` 한 파일
 - 그림이 있는 단서(별 사진, 기록지, 시간 눈금): `js/views.js`
 - 건물: `tools/rooms.py`를 고친 뒤 `tools`에서 `python3 export.py 3072 all 64 && python3 post.py` (bpy, numpy, pyoidn 필요). 벽지와 바닥은 `tex.py`, 종이와 핏자국은 `decal.py`.
-- 검사: `node tools/logic_test.mjs`(정답, 실마리, 상태 맞춤), `tools/solve_test.py`(걸어서 끝까지 풀리는지), `tools/aim_test.py`(걷기, 계단, 겨냥)
+- 검사: `node tools/logic_test.mjs`(정답, 실마리, 상태 맞춤), `tools/solve_test.py`(걸어서 끝까지 풀리는지), `tools/aim_test.py`(걷기, 계단, 겨냥), `tools/leak.py`(벽과 바닥의 틈), `tools/check_props.py`(떠 있거나 벽을 뚫은 물건)
 
 외부 라이브러리: three.js, PeerJS, MQTT.js, qrcode-generator (`lib/`).

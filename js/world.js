@@ -21,4 +21,4 @@ export async function load(low,prog=()=>{}){
  scene.fog=new T.Fog(0xd9c4b0,28,170);flash.position.set(.18,-.14,.05);flash.target.position.set(0,-.05,-5);cam.add(flash,flash.target);scene.add(cam);
  for(const m of Object.values(M))m.needsUpdate=true;prog(1)}
 /* 보이지 않는 구역은 그리지 않는다 */
-export function cull(p){const u=p.y<-.9,near=Math.hypot(p.x-21,p.z+4)<7||Math.hypot(p.x-21,p.z+20)<8;for(const k in chunks)chunks[k].visible=u?/^(tunnel|boiler|prep|doors|domeout)$/.test(k):k==='tunnel'?near:true;scene.sky.position.set(p.x,0,p.z)}
+export function cull(p){const u=p.y<-.9,near=Math.hypot(p.x-21,p.z+4)<13||Math.hypot(p.x-21,p.z+20)<14;for(const k in chunks)chunks[k].visible=u?/^(tunnel|boiler|prep|doors|domeout)$/.test(k):k==='tunnel'?near:true;scene.sky.position.set(p.x,0,p.z)}

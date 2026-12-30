@@ -1,16 +1,37 @@
 # 종이, 액자, 문패, 핏자국 같은 붙임 그림을 한 장에 모은다
 import numpy as np,json,math,random
 from PIL import Image,ImageDraw,ImageFont,ImageFilter
-W=2048;A=Image.new('RGBA',(W,W),(0,0,0,0));R={};cx=cy=rh=0
+W=2560;E={};R={}
 SER='/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc';SAN='/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
 F=lambda p,s:ImageFont.truetype(p,s,index=1)
 rnd=random.Random(3);rng=np.random.default_rng(3)
-def put(n,im,pad=3):
-    global cx,cy,rh
-    im=im.convert('RGBA');w,h=im.size
-    if cx+w+2*pad>W:cx=0;cy+=rh;rh=0
-    assert cy+h+2*pad<=W,(n,cy)
-    A.paste(im,(cx+pad,cy+pad));R[n]=[(cx+pad+.5)/W,1-(cy+pad+h-.5)/W,(cx+pad+w-.5)/W,1-(cy+pad+.5)/W];cx+=w+2*pad;rh=max(rh,h+2*pad)
+GEO=json.load(open('decal_geo.json')) # 빛을 구울 때의 가로세로 비. 건물 자리가 바뀌지 않게 늘 이 비율로 맞춘다
+def put(n,im,pad=3):E[n]=im.convert('RGBA')
+def ratio(n):a,b,c,d=GEO[n];return (c-a)/(d-b)
+def art(n,w=None,h=None,box=None):
+    m=Image.open('art/'+n+'.webp')
+    if box:m=m.crop(tuple(int(v*k) for v,k in zip(box,(m.size[0],m.size[1])*2)))
+    if w and h: # 가운데를 비율에 맞춰 자른다
+        k=max(w/m.size[0],h/m.size[1]);m=m.resize((math.ceil(m.size[0]*k),math.ceil(m.size[1]*k)),Image.LANCZOS);x=(m.size[0]-w)//2;y=(m.size[1]-h)//2;m=m.crop((x,y,x+w,y+h))
+    return m
+def stain(n,w,stretch=1): # 핏자국: 자국만 남기고 가장자리 색 번짐을 없앤다
+    m=Image.open('art/'+n+'.webp').convert('RGBA');m=m.crop(m.getchannel('A').point(lambda v:255*(v>30)).getbbox());h=round(w/ratio(n))
+    if not stretch:
+        k=max(w/m.size[0],h/m.size[1]);m=m.resize((math.ceil(m.size[0]*k),math.ceil(m.size[1]*k)),Image.LANCZOS).crop((0,0,w,h))
+    m=m.resize((w,h),Image.LANCZOS);p=np.asarray(m).astype(float).copy();a=p[...,3:]/255;c=(p[...,:3]*a).sum((0,1))/a.sum();p[...,:3]=np.where(a>.05,p[...,:3],c);return Image.fromarray(p.astype('u1'))
+def pack():
+    global A
+    A=Image.new('RGBA',(W,W),(0,0,0,0));x=y=rh=0;pad=4
+    for n in sorted(E,key=lambda k:(-E[k].size[1],k)):
+        im=E[n];w,h=im.size;assert abs(w/h/ratio(n)-1)<.03,(n,w/h,ratio(n))
+        if x+w+2*pad>W:x=0;y+=rh;rh=0
+        assert y+h+2*pad<=W,(n,y)
+        A.paste(im,(x+pad,y+pad))
+        if n not in('blood_pool','blood_smear','blood_drop','blood_hand','outline','scrape','clock','dial'): # 이웃 그림이 번지지 않게 가장자리를 늘린다
+            for q in range(1,pad):
+                A.paste(im.crop((0,0,w,1)),(x+pad,y+pad-q));A.paste(im.crop((0,h-1,w,h)),(x+pad,y+pad+h-1+q));A.paste(im.crop((0,0,1,h)),(x+pad-q,y+pad));A.paste(im.crop((w-1,0,w,h)),(x+pad+w-1+q,y+pad))
+        R[n]=[(x+pad+.5)/W,1-(y+pad+h-.5)/W,(x+pad+w-.5)/W,1-(y+pad+.5)/W];x+=w+2*pad;rh=max(rh,h+2*pad)
+    print('높이',y+rh)
 def paper(w,h,c=(232,222,196)):
     n=rng.normal(0,3,(h,w,1))+np.asarray(Image.fromarray(rng.integers(0,255,(6,6),dtype='u1')).resize((w,h),3))[...,None]*.09-12
     return Image.fromarray(np.clip(np.array(c)+n,0,255).astype('u1'))
@@ -68,7 +89,7 @@ im=Image.new('RGB',(300,200),(150,140,116));d=ImageDraw.Draw(im);d.rectangle((0,
 for x,h,c in ((95,66,(60,56,52)),(150,72,(84,76,64)),(205,68,(50,54,60))):
     d.rounded_rectangle((x-16,190-h,x+16,196),8,fill=c);d.ellipse((x-9,172-h,x+9,192-h),fill=(200,176,146))
 d.rounded_rectangle((228,140,250,196),7,fill=(46,54,78));d.ellipse((230,122,248,142),fill=(206,182,152));put('group',frame(im.filter(ImageFilter.GaussianBlur(1.2)),None,16))
-im=Image.new('RGB',(420,280),(44,54,60));d=ImageDraw.Draw(im);txt(d,210,40,'한별천문대',F(SER,38),(236,226,196));txt(d,210,84,'1983년 문을 열다',F(SER,20),(210,200,170));d.line((40,108,380,108),fill=(210,200,170));
+im=Image.new('RGB',(420,280),(44,54,60));d=ImageDraw.Draw(im);txt(d,210,40,'한별천문대',F(SER,38),(236,226,196));txt(d,210,84,'1983년 5월 개관',F(SER,20),(210,200,170));d.line((40,108,380,108),fill=(210,200,170));
 for i,t in enumerate(('1층  라운지 · 식당 · 관리실 · 자료실 · 기계실','2층  안방 · 서재 · 암실 · 직원 방','옥상  촬영대','마당 건너  관측동','읍내까지 28 km · 눈길에는 45분')):txt(d,40,134+i*28,t,F(SAN,15),(226,220,200),'lm')
 put('board',im)
 im=Image.new('RGB',(330,240),(36,66,120));d=ImageDraw.Draw(im);L=(190,210,240);d.rectangle((20,130,190,215),outline=L,width=2);d.rectangle((140,130,190,165),outline=L,width=2);d.ellipse((60,24,130,94),outline=L,width=2);d.rectangle((134,30,190,84),outline=L,width=2)
@@ -83,7 +104,7 @@ im=paper(240,170,(214,208,192));d=ImageDraw.Draw(im);txt(d,120,24,'천문대 연
 for n,t in dict(s_kitchen='식당',s_office='관리실',s_radio='자료실',s_boiler='기계실',s_bed='안방',s_study='서재',s_son='윤태오',s_dark='암실',s_kang='강도현',s_moon='문수진',s_roof='옥상',s_dome='관측동').items():
     im=Image.new('RGB',(150,48),(70,48,30));d=ImageDraw.Draw(im);d.rectangle((3,3,146,44),outline=(190,160,100),width=2);txt(d,75,23,t,F(SER,25),(232,212,160));put(n,im)
 im=Image.new('RGB',(230,150),(206,170,40));d=ImageDraw.Draw(im);d.rectangle((6,6,223,143),outline=(30,26,20),width=4);txt(d,115,50,'지하 통로',F(SAN,34));txt(d,115,104,'관계자 외 출입 금지',F(SAN,18));put('warn',im)
-im=Image.new('RGB',(260,150),(120,96,52));d=ImageDraw.Draw(im);d.rectangle((6,6,253,143),outline=(210,184,120),width=2);txt(d,130,44,'임재학을 기억하며',F(SER,24),(238,220,170));txt(d,130,84,'1946 – 1987. 11. 16.',F(SER,18),(238,220,170));txt(d,130,116,'이 자리에서 별을 찍다',F(SER,16),(238,220,170));put('plaque',im)
+im=Image.new('RGB',(260,150),(120,96,52));d=ImageDraw.Draw(im);d.rectangle((6,6,253,143),outline=(210,184,120),width=2);txt(d,130,44,'임재학을 기억하며',F(SER,24),(238,220,170));txt(d,130,84,'1946 – 1987. 11. 16.',F(SER,18),(238,220,170));txt(d,130,116,'한별천문대 동료 일동',F(SER,16),(238,220,170));put('plaque',im)
 # 시계판
 im=Image.new('RGBA',(200,200),(0,0,0,0));d=ImageDraw.Draw(im);d.ellipse((2,2,198,198),fill=(236,228,206),outline=(90,66,34),width=5)
 for i in range(12):
@@ -129,4 +150,38 @@ d.line(P,fill=(226,224,212,235),width=9,joint='curve');put('outline',o)
 o=Image.new('RGBA',(300,160),(0,0,0,0));d=ImageDraw.Draw(o)
 for r in (250,257,264,150,156):d.arc((-r,-r+20,r,r+20),8,80,fill=(225,222,214,rnd.randint(70,130)),width=2)
 put('scrape',o)
-A.save('../tex/decal.webp',quality=88,method=6);json.dump(R,open('decal.json','w'));print(cy+rh,len(R))
+# ---- 받은 그림으로 바꾸기 ----
+def sz(n,w):return w,round(w/ratio(n))
+def sheet(n,src,w,lines,x0,y0,gap,title=None,box=None,col=(38,51,82),lw=3):
+    W_,H_=sz(n,w);im=art(src,W_,H_,box).convert('RGB');d=ImageDraw.Draw(im)
+    if title:txt(d,W_/2,H_*.09,title,F(SER,int(W_*.095)))
+    scrib(d,W_*x0,H_*y0,W_*(1-2*x0),lines,H_*gap,col,lw);put(n,im)
+sheet('letter','paper_letter',330,13,.1,.10,.0625);sheet('note','paper_letter',270,5,.09,.16,.155,box=(0,.0,1,.5))
+sheet('form1','paper_form',330,10,.14,.20,.072,'보고서',col=(60,58,54),lw=2);sheet('form2','paper_form',330,11,.14,.20,.066,'점검 일지',col=(60,58,54),lw=2)
+W_,H_=sz('openbook',620);im=Image.new('RGB',(W_,H_));p=art('paper_note',W_//2,H_).convert('RGB');im.paste(p.transpose(0),(0,0));im.paste(p,(W_//2,0));d=ImageDraw.Draw(im)
+for x in(24,W_//2+34):scrib(d,x,34,W_//2-66,11,34,(38,51,82),3)
+put('openbook',im)
+W_,H_=sz('receipt',180);im=art('paper_receipt',W_,H_).convert('RGB');d=ImageDraw.Draw(im);txt(d,W_/2,44,'영수증',F(SAN,28));[d.line((20,86+i*26,rnd.randint(90,W_-20),86+i*26),fill=(80,80,84),width=3) for i in range(11)];put('receipt',im)
+W_,H_=sz('news',440);im=art('paper_news',W_,H_).convert('RGB');d=ImageDraw.Draw(im);txt(d,W_/2,44,'천문대 연구원 추락사',F(SER,34));[scrib(d,26+k*136,96,112,9,23,(96,88,76),2) for k in range(2)];j=art('p_jaehak',118,148).convert('L').convert('RGB');im.paste(j,(W_-146,88));put('news',im)
+W_,H_=sz('memo',240);m=art('paper_memo',W_,H_).convert('RGB');put('memo',Image.blend(m,m.convert('L').convert('RGB'),.35))
+W_,H_=sz('cert',460);im=art('paper_cert',W_,H_).convert('RGB');d=ImageDraw.Draw(im);B=(70,52,26)
+for y,t,q in((.24,'발견 인증서',42),(.42,'소행성 1987 WH',27),(.56,'발견자  강도현',30),(.71,'1987년 11월 16일',23)):txt(d,W_/2,H_*y,t,F(SER,q),B)
+d.ellipse((W_*.72,H_*.66,W_*.72+48,H_*.66+48),outline=(176,42,32),width=5);txt(d,W_*.72+24,H_*.66+24,'인',F(SER,24),(176,42,32));put('cert',im)
+def mat(n,src,w,m,c=(236,230,216)):
+    W_,H_=sz(n,w);im=paper(W_,H_,c);im.paste(art(src,W_-2*m,H_-2*m).convert('RGB'),(m,m));put(n,im)
+mat('group','group1987',560,16);mat('paint1','paint_day',540,26,(222,214,196));mat('paint2','paint_night',540,26,(214,208,196))
+W_,H_=sz('rug',1000);put('rug',art('rug',W_,H_))
+for n,w,s_ in(('blood_pool',560,1),('blood_smear',900,1),('blood_drop',300,0),('blood_hand',260,1)):put(n,stain(n,w,s_))
+W_=300;m=art('dial',W_,W_).convert('RGBA');k=Image.new('L',(W_*2,W_*2),0);ImageDraw.Draw(k).ellipse((10,8,W_*2-10,W_*2-14),fill=255);m.putalpha(k.resize((W_,W_)));d=ImageDraw.Draw(m)
+for i in range(73):
+    a=math.radians(-150+i*300/72);q=.40*W_;l=(6,20,12)[0 if i%3 else 1 if i%12==0 else 2];d.line([(W_/2+(q-e)*math.sin(a),W_/2-(q-e)*math.cos(a)) for e in(0,l)],fill=(38,26,8),width=4 if i%12==0 else 2)
+a=math.radians(-150+212/360*300);d.polygon([(W_/2+q*math.sin(a+s_),W_/2-q*math.cos(a+s_)) for q,s_ in((.30*W_,-.09),(.42*W_,-.065),(.42*W_,.065),(.30*W_,.09))],fill=(176,160,128));d.line((W_/2+.33*W_*math.sin(a),W_/2-.33*W_*math.cos(a),W_/2+.40*W_*math.sin(a),W_/2-.40*W_*math.cos(a)),fill=(246,226,150),width=3)
+a=math.radians(-150+305/360*300);d.line((W_/2-14*math.sin(a),W_/2+14*math.cos(a),W_/2+.36*W_*math.sin(a),W_/2-.36*W_*math.cos(a)),fill=(140,24,14),width=6);d.ellipse((W_/2-10,W_/2-10,W_/2+10,W_/2+10),fill=(40,28,10));put('dial',m)
+im=Image.new('RGB',(880,160),(196,168,100));d=ImageDraw.Draw(im)
+for i in range(-24,25): # 가운데가 219.5도. 돔 안에서 보면 오른쪽으로 갈수록 작아진다
+    v=219.5+i*.5
+    if v%1:continue
+    x=440-(v-219.5)*36;l=70 if v%10==0 else 52 if v%5==0 else 32;d.line((x,160-l,x,160),fill=(34,24,8),width=5 if v%5==0 else 3)
+    if v%5==0:txt(d,x,52,str(int(v)),F(SAN,50),(34,24,8))
+put('azring',im)
+pack();A.save('../tex/decal.webp',quality=88,method=6);json.dump(R,open('decal.json','w'))
